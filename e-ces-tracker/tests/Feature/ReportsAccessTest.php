@@ -1,0 +1,91 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Project;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ReportsAccessTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Category::factory()->create(['name' => 'Outreach']);
+        Project::factory()->create(['department' => 'SIT', 'project_name' => 'SIT Literacy Drive', 'impact_score' => 4.5]);
+        Project::factory()->create(['department' => 'SE', 'project_name' => 'SE Bridge Repair', 'impact_score' => 4.0]);
+    }
+
+    public function test_admin_can_open_reports_scoped_to_their_department(): void
+    {
+        $this->actingAs(User::factory()->admin('SIT')->create())
+            ->get(route('reports.index'))
+            ->assertOk()
+            ->assertViewHas('department', 'SIT')
+            ->assertViewHas('stats', fn ($stats) => $stats['totalProjects'] === 1)
+            ->assertViewHas('projects', fn ($projects) => $projects->pluck('department')->unique()->all() === ['SIT'])
+            ->assertSee('SIT Literacy Drive')
+            ->assertDontSee('SE Bridge Repair')
+            ->assertSee('SIT Reports');
+    }
+
+    public function test_admin_cannot_widen_scope_with_a_department_parameter(): void
+    {
+        $this->actingAs(User::factory()->admin('SIT')->create())
+            ->get(route('reports.index', ['department' => 'SE']))
+            ->assertOk()
+            ->assertViewHas('department', 'SIT')
+            ->assertDontSee('SE Bridge Repair');
+    }
+
+    public function test_admin_does_not_see_department_filter_or_export_buttons(): void
+    {
+        $this->actingAs(User::factory()->admin('SIT')->create())
+            ->get(route('reports.index'))
+            ->assertDontSee('All Departments')
+            ->assertDontSee('Export PDF')
+            ->assertDontSee('Export Excel');
+    }
+
+    public function test_admin_cannot_download_exports_yet(): void
+    {
+        $admin = User::factory()->admin('SIT')->create();
+
+        $this->actingAs($admin)->get(route('reports.excel'))->assertForbidden();
+        $this->actingAs($admin)->get(route('reports.pdf'))->assertForbidden();
+    }
+
+    public function test_super_admin_sees_every_department(): void
+    {
+        $this->actingAs(User::factory()->superAdmin()->create())
+            ->get(route('reports.index'))
+            ->assertOk()
+            ->assertViewHas('stats', fn ($stats) => $stats['totalProjects'] === 2)
+            ->assertSee('SIT Literacy Drive')
+            ->assertSee('SE Bridge Repair')
+            ->assertSee('System Reports')
+            ->assertSee('All Departments')
+            ->assertSee('Export PDF');
+    }
+
+    public function test_super_admin_can_filter_by_department(): void
+    {
+        $this->actingAs(User::factory()->superAdmin()->create())
+            ->get(route('reports.index', ['department' => 'SE']))
+            ->assertOk()
+            ->assertSee('SE Bridge Repair')
+            ->assertDontSee('SIT Literacy Drive');
+    }
+
+    public function test_admin_sidebar_links_to_reports(): void
+    {
+        $this->actingAs(User::factory()->admin('SIT')->create())
+            ->get(route('dashboard'))
+            ->assertSee(route('reports.index'));
+    }
+}

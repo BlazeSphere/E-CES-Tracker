@@ -8,6 +8,7 @@ use App\Models\Community;
 use App\Models\Project;
 use App\Models\School;
 use App\Models\Survey;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,17 +22,14 @@ class ReportController extends Controller
     public function index(Request $request)
     {
         $user = auth()->user();
-        $isSuperAdmin = $user->role === 0; // Using raw 0 per instruction, but User::ROLE_SUPER_ADMIN is also 0
+        $isSuperAdmin = $user->role === User::ROLE_SUPER_ADMIN;
 
         // 1. Capture filters
         $dateRange = $request->input('date_range');
         $category = $request->input('category');
-        $department = $request->input('department');
 
-        // If not super admin, force their own department
-        if (! $isSuperAdmin) {
-            $department = $user->department;
-        }
+        // Admins are always forced to their own department; any ?department= they send is ignored.
+        $department = $isSuperAdmin ? $request->input('department') : $user->department;
 
         // Fetch all schools for the filter dropdown
         $schools = School::all();

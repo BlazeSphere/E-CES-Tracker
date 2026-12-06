@@ -13,9 +13,11 @@
                         </span>
                         <span class="text-[#1b8c00] font-semibold">Reports</span>
                     </nav>
-                    <h1 class="text-4xl md:text-5xl font-bold text-black font-inter">System Reports</h1>
+                    <h1 class="text-4xl md:text-5xl font-bold text-black font-inter">{{ $isSuperAdmin ? 'System Reports' : $department.' Reports' }}</h1>
                 </div>
 
+                {{-- Exports are Super Admin-only until they respect department scoping (PLAN Step 6). --}}
+                @if($isSuperAdmin)
                 <div class="flex items-center gap-3">
                     <a href="{{ route('reports.pdf') }}" class="bg-white border border-gray-200 px-4 py-2 rounded-lg text-sm font-semibold text-gray-700 flex items-center gap-2 hover:bg-gray-50 transition-colors shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -30,6 +32,7 @@
                         Export Excel
                     </a>
                 </div>
+                @endif
             </div>
 
             <!-- Filter Bar -->
@@ -52,6 +55,7 @@
                         @endforeach
                     </select>
                 </div>
+                @if($isSuperAdmin)
                 <div class="space-y-1">
                     <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider font-inter">Department</label>
                     <select name="department" class="block w-48 bg-gray-50 border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-[#1b8c00] focus:border-[#1b8c00]">
@@ -63,6 +67,7 @@
                         @endforeach
                     </select>
                 </div>
+                @endif
                 <button type="submit" class="bg-gray-100 hover:bg-gray-200 text-gray-600 px-6 py-2 rounded-lg text-sm font-bold transition-colors">
                     Apply Filters
                 </button>
