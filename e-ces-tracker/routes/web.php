@@ -22,8 +22,6 @@ Route::get('/account-locked', function () {
     return view('errors.account-locked'); 
 })->name('account.locked');
 
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
 Route::middleware(['auth', 'role:0'])->group(function () {
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::post('/users/store', [UserController::class, 'store'])->name('users.store');
@@ -42,9 +40,11 @@ Route::middleware(['auth', 'role:0'])->group(function () {
     Route::get('/reports/export/pdf', [ReportController::class, 'downloadPDF'])->name('reports.pdf');
 });
 
-Route::resource('surveys', SurveyController::class);
-
 Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::resource('surveys', SurveyController::class);
+
     Route::post('projects/{id}/restore', [ProjectController::class, 'restore'])->name('projects.restore');
     Route::resource('projects', ProjectController::class);
 });
