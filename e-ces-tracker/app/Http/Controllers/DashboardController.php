@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
+use App\Models\Community;
 use App\Models\Project;
 use App\Models\Survey;
 use App\Models\User;
-use App\Models\Community;
-use App\Models\AuditLog;
-use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
@@ -22,7 +21,7 @@ class DashboardController extends Controller
         $communityQuery = Community::query();
         $auditLogQuery = AuditLog::with('user');
 
-        if (!$isSuperAdmin && $department) {
+        if (! $isSuperAdmin && $department) {
             $projectQuery->where('department', $department);
             $surveyQuery->whereHas('creator', function ($q) use ($department) {
                 $q->where('department', $department);
@@ -36,28 +35,28 @@ class DashboardController extends Controller
         }
 
         // Fetch Data for Admin Screenshot
-        $activeProjects = (clone $projectQuery)->where('status', 'ongoing')->latest()->get();
-        $latestProject = (clone $projectQuery)->where('status', 'ongoing')->with('user')->latest()->first();
-        
+        $activeProjects = (clone $projectQuery)->where('status', Project::STATUS_IN_PROGRESS)->latest()->get();
+        $latestProject = (clone $projectQuery)->where('status', Project::STATUS_IN_PROGRESS)->with('user')->latest()->first();
+
         // If Super Admin, show members from any department; otherwise, restrict to user's department
-        $projectMembers = $latestProject 
-            ? User::when(!$isSuperAdmin, function($q) use ($department) {
+        $projectMembers = $latestProject
+            ? User::when(! $isSuperAdmin, function ($q) use ($department) {
                 return $q->where('department', $department);
-            })->take(3)->get() 
+            })->take(3)->get()
             : collect();
 
         $recentSurveys = (clone $surveyQuery)->latest()->take(3)->get();
 
         $data = [
-            'activeProjectsCount' => (clone $projectQuery)->where('status', 'ongoing')->count(),
+            'activeProjectsCount' => (clone $projectQuery)->where('status', Project::STATUS_IN_PROGRESS)->count(),
             'communitiesCount' => $communityQuery->count(),
             'volunteersCount' => (clone $projectQuery)->sum('volunteers_count'),
-            
+
             'activeProjectsList' => $activeProjects,
             'latestProject' => $latestProject,
             'projectMembers' => $projectMembers,
             'recentSurveys' => $recentSurveys,
-            
+
             // Keeping existing variables for compatibility
             'surveysCount' => $surveyQuery->count(),
             'projects' => $projectQuery->with('user')->latest()->take(5)->get(),

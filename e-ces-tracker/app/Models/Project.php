@@ -13,6 +13,19 @@ class Project extends Model
     /** @use HasFactory<ProjectFactory> */
     use HasFactory, SoftDeletes;
 
+    public const STATUS_PLANNED = 'Planned';
+
+    public const STATUS_IN_PROGRESS = 'In Progress';
+
+    public const STATUS_COMPLETED = 'Completed';
+
+    /** Every valid status, in workflow order. Drives dropdowns and validation. */
+    public const STATUSES = [
+        self::STATUS_PLANNED,
+        self::STATUS_IN_PROGRESS,
+        self::STATUS_COMPLETED,
+    ];
+
     protected $fillable = [
         'project_name',
         'description',

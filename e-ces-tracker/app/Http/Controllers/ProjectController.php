@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdoptedCommunity;
 use App\Models\Project;
-use App\Models\User;
 use App\Models\School;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class ProjectController extends Controller
 {
@@ -30,30 +32,30 @@ class ProjectController extends Controller
 
         // Apply Filters
         $query->when($search, function ($q) use ($search) {
-            $q->where(function($sub) use ($search) {
+            $q->where(function ($sub) use ($search) {
                 $sub->whereLike('project_name', "%{$search}%")
                     ->orWhereLike('description', "%{$search}%");
             });
         })
-        ->when($status, function ($q) use ($status) {
-            $q->where('status', $status);
-        })
-        ->when($department, function ($q) use ($department) {
-            $q->where('department', $department);
-        });
+            ->when($status, function ($q) use ($status) {
+                $q->where('status', $status);
+            })
+            ->when($department, function ($q) use ($department) {
+                $q->where('department', $department);
+            });
 
         // Fetch counts for stat cards based on filtered query
         $stats = [
             'total' => (clone $query)->count(),
-            'completed' => (clone $query)->where('status', 'Completed')->count(),
-            'ongoing' => (clone $query)->where('status', 'In Progress')->count(),
-            'pending' => (clone $query)->where('status', 'Planned')->count(),
+            'completed' => (clone $query)->where('status', Project::STATUS_COMPLETED)->count(),
+            'ongoing' => (clone $query)->where('status', Project::STATUS_IN_PROGRESS)->count(),
+            'pending' => (clone $query)->where('status', Project::STATUS_PLANNED)->count(),
         ];
 
         $projects = $query->with(['user', 'adoptedCommunity'])->latest()->paginate(9)->appends($request->all());
         $users = User::where('department', $user->department)->get();
         $schools = School::all();
-        $communities = \App\Models\AdoptedCommunity::all();
+        $communities = AdoptedCommunity::all();
 
         return view('projects.index', compact('projects', 'stats', 'users', 'schools', 'communities', 'search', 'status', 'department'));
     }
@@ -65,6 +67,7 @@ class ProjectController extends Controller
     {
         // Fetch eligible persons in charge (staff from the same department)
         $users = User::where('department', Auth::user()->department)->get();
+
         return view('projects.create', compact('users'));
     }
 
@@ -77,7 +80,7 @@ class ProjectController extends Controller
             'project_name' => 'required|string|max:255',
             'description' => 'required|string',
             'category' => 'required|string',
-            'status' => 'required|string',
+            'status' => ['required', Rule::in(Project::STATUSES)],
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'budget' => 'nullable|numeric|min:0',
@@ -98,6 +101,7 @@ class ProjectController extends Controller
     public function show(Project $project)
     {
         $this->authorizeAccess($project);
+
         return view('projects.show', compact('project'));
     }
 
@@ -108,6 +112,7 @@ class ProjectController extends Controller
     {
         $this->authorizeAccess($project);
         $users = User::where('department', Auth::user()->department)->get();
+
         return view('projects.edit', compact('project', 'users'));
     }
 
@@ -122,7 +127,7 @@ class ProjectController extends Controller
             'project_name' => 'required|string|max:255',
             'description' => 'required|string',
             'category' => 'required|string',
-            'status' => 'required|string',
+            'status' => ['required', Rule::in(Project::STATUSES)],
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'budget' => 'nullable|numeric|min:0',
@@ -153,7 +158,7 @@ class ProjectController extends Controller
     {
         $project = Project::withTrashed()->findOrFail($id);
         $this->authorizeAccess($project);
-        
+
         $project->restore();
 
         return redirect()->route('projects.index')->with('success', 'Project restored from archive.');

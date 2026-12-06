@@ -14,7 +14,7 @@
             <tr>
                 <td>{{ $project->project_name }}</td>
                 <td>{{ $project->description }}</td>
-                <td>{{ ucfirst($project->status) }}</td>
+                <td>{{ $project->status }}</td>
                 <td>{{ number_format($project->budget, 2) }}</td>
                 <td>{{ $project->events->first()?->community?->community_name ?? 'N/A' }}</td>
                 <td>{{ $project->created_at->format('Y-m-d') }}</td>

@@ -35,7 +35,7 @@
             @foreach($projects as $project)
                 <tr>
                     <td><strong>{{ $project->project_name }}</strong></td>
-                    <td class="status">{{ ucfirst($project->status) }}</td>
+                    <td class="status">{{ $project->status }}</td>
                     <td>Php {{ number_format($project->budget, 2) }}</td>
                     <td>{{ $project->events->first()?->community?->community_name ?? 'N/A' }}</td>
                     <td>{{ $project->created_at->format('Y-m-d') }}</td>

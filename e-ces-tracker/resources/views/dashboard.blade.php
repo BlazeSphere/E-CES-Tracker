@@ -131,7 +131,6 @@
                                         @switch($project->status)
                                             @case('Completed') bg-green-100 text-green-700 @break
                                             @case('In Progress') bg-yellow-100 text-yellow-700 @break
-                                            @case('Cancelled') bg-red-100 text-red-700 @break
                                             @default bg-gray-100 text-gray-700
                                         @endswitch">
                                         {{ $project->status }}

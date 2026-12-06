@@ -19,7 +19,7 @@ class ProjectFactory extends Factory
             'description' => fake()->paragraph(),
             'category' => 'Outreach',
             'department' => 'SIT',
-            'status' => 'Planned',
+            'status' => Project::STATUS_PLANNED,
             'budget' => fake()->numberBetween(1000, 50000),
             'volunteers_count' => fake()->numberBetween(0, 50),
             'beneficiaries_count' => fake()->numberBetween(0, 300),

@@ -8,7 +8,7 @@
             project_name: '',
             description: '',
             category: 'Outreach',
-            status: 'Planned',
+            status: @js(\App\Models\Project::STATUS_PLANNED),
             user_id: '',
             department: '',
             budget: 0,
@@ -86,9 +86,9 @@
             <div class="flex items-center gap-4">
                 <select name="status" class="bg-gray-50 border-emerald-50 rounded-xl px-4 py-2.5 text-sm font-bold text-gray-700 focus:ring-emerald-500 focus:border-emerald-500 border-2">
                     <option value="">All Statuses</option>
-                    <option value="Planned" {{ $status == 'Planned' ? 'selected' : '' }}>Planned</option>
-                    <option value="In Progress" {{ $status == 'In Progress' ? 'selected' : '' }}>In Progress</option>
-                    <option value="Completed" {{ $status == 'Completed' ? 'selected' : '' }}>Completed</option>
+                    @foreach(\App\Models\Project::STATUSES as $statusOption)
+                        <option value="{{ $statusOption }}" @selected($status === $statusOption)>{{ $statusOption }}</option>
+                    @endforeach
                 </select>
 
                 @if(auth()->user()->role === 0)
@@ -263,9 +263,9 @@
                                 <div class="space-y-2">
                                     <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest">Initial Status</label>
                                     <select name="status" required class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
-                                        <option value="Planned">Planned</option>
-                                        <option value="In Progress">In Progress</option>
-                                        <option value="Completed">Completed</option>
+                                        @foreach(\App\Models\Project::STATUSES as $statusOption)
+                                            <option value="{{ $statusOption }}">{{ $statusOption }}</option>
+                                        @endforeach
                                     </select>
                                 </div>
                                 <div class="space-y-2">
@@ -351,9 +351,9 @@
                                 <div class="space-y-2">
                                     <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest">Status</label>
                                     <select name="status" required x-model="editingProject.status" class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
-                                        <option value="Planned">Planned</option>
-                                        <option value="In Progress">In Progress</option>
-                                        <option value="Completed">Completed</option>
+                                        @foreach(\App\Models\Project::STATUSES as $statusOption)
+                                            <option value="{{ $statusOption }}">{{ $statusOption }}</option>
+                                        @endforeach
                                     </select>
                                 </div>
                                 <div class="space-y-2">

@@ -41,7 +41,7 @@
                     <div class="p-4 hover:bg-emerald-50 transition-colors cursor-pointer group">
                         <div class="flex justify-between items-start mb-1">
                             <span class="text-[8px] text-gray-400 font-medium">{{ $project->created_at->format('l, M d, Y') }}</span>
-                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[8px] font-bold rounded-full">In Progress</span>
+                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[8px] font-bold rounded-full">{{ $project->status }}</span>
                         </div>
                         <h4 class="text-sm font-bold text-gray-900 group-hover:text-emerald-700 transition-colors">{{ $project->project_name }}</h4>
                         <p class="text-[10px] text-gray-500">{{ $project->location ?? 'Pachoca, Calapan City' }}</p>
