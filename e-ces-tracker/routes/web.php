@@ -46,5 +46,5 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('surveys', SurveyController::class);
 
     Route::post('projects/{id}/restore', [ProjectController::class, 'restore'])->name('projects.restore');
-    Route::resource('projects', ProjectController::class);
+    Route::resource('projects', ProjectController::class)->except(['create', 'show', 'edit']);
 });

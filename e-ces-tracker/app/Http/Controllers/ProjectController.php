@@ -54,23 +54,15 @@ class ProjectController extends Controller
         ];
 
         $projects = $query->with(['user', 'adoptedCommunity'])->latest()->paginate(9)->appends($request->all());
-        $users = User::where('department', $user->department)->get();
+        // Lead organizer options: the Super Admin (no department) can pick anyone.
+        $users = $user->role === User::ROLE_SUPER_ADMIN
+            ? User::orderBy('name')->get()
+            : User::where('department', $user->department)->orderBy('name')->get();
         $schools = School::all();
         $communities = AdoptedCommunity::all();
         $categories = Category::orderBy('name')->get();
 
         return view('projects.index', compact('projects', 'stats', 'users', 'schools', 'communities', 'categories', 'search', 'status', 'department'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        // Fetch eligible persons in charge (staff from the same department)
-        $users = User::where('department', Auth::user()->department)->get();
-
-        return view('projects.create', compact('users'));
     }
 
     /**
@@ -88,34 +80,14 @@ class ProjectController extends Controller
             'budget' => 'nullable|numeric|min:0',
             'user_id' => 'required|exists:users,id', // Person in Charge
             'adopted_community_id' => 'nullable|exists:adopted_communities,id',
+            ...$this->departmentRules(),
         ]);
 
-        $validated['department'] = Auth::user()->department;
+        $validated['department'] = $this->resolveDepartment($validated);
 
         Project::create($validated);
 
         return redirect()->route('projects.index')->with('success', 'Project created successfully.');
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Project $project)
-    {
-        $this->authorizeAccess($project);
-
-        return view('projects.show', compact('project'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Project $project)
-    {
-        $this->authorizeAccess($project);
-        $users = User::where('department', Auth::user()->department)->get();
-
-        return view('projects.edit', compact('project', 'users'));
     }
 
     /**
@@ -135,7 +107,10 @@ class ProjectController extends Controller
             'budget' => 'nullable|numeric|min:0',
             'user_id' => 'required|exists:users,id',
             'adopted_community_id' => 'nullable|exists:adopted_communities,id',
+            ...$this->departmentRules(),
         ]);
+
+        $validated['department'] = $this->resolveDepartment($validated);
 
         $project->update($validated);
 
@@ -164,6 +139,31 @@ class ProjectController extends Controller
         $project->restore();
 
         return redirect()->route('projects.index')->with('success', 'Project restored from archive.');
+    }
+
+    /**
+     * The Super Admin must pick a school. For Admins the field is ignored.
+     */
+    protected function departmentRules(): array
+    {
+        return $this->isSuperAdmin()
+            ? ['department' => 'required|string|exists:schools,code']
+            : [];
+    }
+
+    /**
+     * Super Admin: the chosen school. Admin: always their own department.
+     */
+    protected function resolveDepartment(array $validated): ?string
+    {
+        return $this->isSuperAdmin()
+            ? $validated['department']
+            : Auth::user()->department;
+    }
+
+    protected function isSuperAdmin(): bool
+    {
+        return Auth::user()->role === User::ROLE_SUPER_ADMIN;
     }
 
     /**

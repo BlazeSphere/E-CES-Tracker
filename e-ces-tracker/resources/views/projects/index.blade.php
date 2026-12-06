@@ -234,11 +234,16 @@
                                 </div>
                                 <div class="space-y-2">
                                     <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest">Department</label>
-                                    <select name="department" required class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
-                                        @foreach($schools as $school)
-                                            <option value="{{ $school->code }}">{{ $school->name }} ({{ $school->code }})</option>
-                                        @endforeach
-                                    </select>
+                                    @if(auth()->user()->role === \App\Models\User::ROLE_SUPER_ADMIN)
+                                        <select name="department" required class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
+                                            <option value="" disabled selected>Select a school...</option>
+                                            @foreach($schools as $school)
+                                                <option value="{{ $school->code }}">{{ $school->name }} ({{ $school->code }})</option>
+                                            @endforeach
+                                        </select>
+                                    @else
+                                        <p class="w-full bg-gray-100 border-2 border-gray-100 rounded-xl px-4 py-3 text-sm font-bold text-gray-500">{{ auth()->user()->department }}</p>
+                                    @endif
                                 </div>
                             </div>
                             <div class="space-y-2">
@@ -321,11 +326,16 @@
                                 </div>
                                 <div class="space-y-2">
                                     <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest">Department</label>
-                                    <select name="department" required x-model="editingProject.department" class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
-                                        @foreach($schools as $school)
-                                            <option value="{{ $school->code }}">{{ $school->name }} ({{ $school->code }})</option>
-                                        @endforeach
-                                    </select>
+                                    @if(auth()->user()->role === \App\Models\User::ROLE_SUPER_ADMIN)
+                                        <select name="department" required x-model="editingProject.department" class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
+                                            <option value="" disabled selected>Select a school...</option>
+                                            @foreach($schools as $school)
+                                                <option value="{{ $school->code }}">{{ $school->name }} ({{ $school->code }})</option>
+                                            @endforeach
+                                        </select>
+                                    @else
+                                        <p class="w-full bg-gray-100 border-2 border-gray-100 rounded-xl px-4 py-3 text-sm font-bold text-gray-500">{{ auth()->user()->department }}</p>
+                                    @endif
                                 </div>
                             </div>
                             <div class="space-y-2">
