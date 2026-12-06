@@ -2,29 +2,32 @@
 
 namespace App\Models;
 
+use Database\Factories\ProjectFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Project extends Model
 {
-    use SoftDeletes;
+    /** @use HasFactory<ProjectFactory> */
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'project_name', 
-        'description', 
+        'project_name',
+        'description',
         'category',
         'department',
-        'status', 
+        'status',
         'start_date',
         'end_date',
-        'budget', 
+        'budget',
         'volunteers_count',
         'beneficiaries_count',
         'completion_percentage',
         'impact_score',
         'user_id',
-        'adopted_community_id'
+        'adopted_community_id',
     ];
 
     public function adoptedCommunity(): BelongsTo
@@ -32,11 +35,13 @@ class Project extends Model
         return $this->belongsTo(AdoptedCommunity::class);
     }
 
-    public function events() {
+    public function events()
+    {
         return $this->hasMany(Event::class);
     }
 
-    public function surveys() {
+    public function surveys()
+    {
         return $this->hasMany(Survey::class);
     }
 
