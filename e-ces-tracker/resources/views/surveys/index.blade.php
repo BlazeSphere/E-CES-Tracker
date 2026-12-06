@@ -84,7 +84,7 @@
                             </td>
                             <td class="px-6 py-5 text-right">
                                 <div class="flex justify-end items-center gap-3">
-                                    <a href="{{ route('surveys.show', $survey) }}" class="p-2 hover:bg-white rounded-lg transition-colors group/btn shadow-sm border border-transparent hover:border-emerald-200" title="View Results">
+                                    <a href="{{ route('surveys.show', $survey) }}" class="p-2 hover:bg-white rounded-lg transition-colors group/btn shadow-sm border border-transparent hover:border-emerald-200" title="View">
                                         <img src="{{ asset('images/icons/trend-up.png') }}" class="w-4 h-4 opacity-60 group-hover/btn:opacity-100" alt="" onerror="this.onerror=null; this.src='/images/icons/plus-circle.png';">
                                     </a>
                                     <a href="{{ route('surveys.edit', $survey) }}" class="p-2 hover:bg-white rounded-lg transition-colors group/btn shadow-sm border border-transparent hover:border-emerald-200" title="Edit Survey">

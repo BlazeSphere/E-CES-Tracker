@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Project;
 use App\Models\Survey;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class SurveyController extends Controller
         $surveys = $query->withCount('questions')->latest()->paginate(10)->appends($request->all());
 
         // Fetch projects for the filter dropdown
-        $projectQuery = \App\Models\Project::query();
+        $projectQuery = Project::query();
         if ($user->role === User::ROLE_ADMIN && $user->department) {
             $projectQuery->where('department', $user->department);
         }
@@ -46,14 +47,14 @@ class SurveyController extends Controller
     public function create()
     {
         $user = Auth::user();
-        $query = \App\Models\Project::query();
-        
+        $query = Project::query();
+
         if ($user->role === User::ROLE_ADMIN && $user->department) {
             $query->where('department', $user->department);
         }
-        
+
         $projects = $query->latest()->get();
-        
+
         return view('surveys.create', compact('projects'));
     }
 
@@ -106,6 +107,9 @@ class SurveyController extends Controller
      */
     public function show(Survey $survey)
     {
+        $this->authorizeSurvey($survey);
+        $survey->load(['questions', 'project', 'creator']);
+
         return view('surveys.show', compact('survey'));
     }
 
@@ -114,10 +118,7 @@ class SurveyController extends Controller
      */
     public function edit(Survey $survey)
     {
-        // Simple authorization check
-        if (Auth::user()->role === User::ROLE_ADMIN && $survey->department !== Auth::user()->department) {
-            abort(403);
-        }
+        $this->authorizeSurvey($survey);
 
         return view('surveys.edit', compact('survey'));
     }
@@ -127,9 +128,7 @@ class SurveyController extends Controller
      */
     public function update(Request $request, Survey $survey)
     {
-        if (Auth::user()->role === User::ROLE_ADMIN && $survey->department !== Auth::user()->department) {
-            abort(403);
-        }
+        $this->authorizeSurvey($survey);
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -139,7 +138,7 @@ class SurveyController extends Controller
 
         $survey->update($validated);
 
-        return redirect()->route('surveys.index')->with('success', 'Survey updated successfully.');
+        return redirect()->route('surveys.show', $survey)->with('success', 'Survey updated successfully.');
     }
 
     /**
@@ -147,12 +146,22 @@ class SurveyController extends Controller
      */
     public function destroy(Survey $survey)
     {
-        if (Auth::user()->role === User::ROLE_ADMIN && $survey->department !== Auth::user()->department) {
-            abort(403);
-        }
+        $this->authorizeSurvey($survey);
 
         $survey->delete();
 
         return redirect()->route('surveys.index')->with('success', 'Survey deleted successfully.');
+    }
+
+    /**
+     * Admins may only touch surveys from their own department.
+     */
+    protected function authorizeSurvey(Survey $survey): void
+    {
+        $user = Auth::user();
+
+        if ($user->role === User::ROLE_ADMIN && $survey->department !== $user->department) {
+            abort(403);
+        }
     }
 }
