@@ -16,23 +16,21 @@
                     <h1 class="text-4xl md:text-5xl font-bold text-black font-inter">{{ $isSuperAdmin ? 'System Reports' : $department.' Reports' }}</h1>
                 </div>
 
-                {{-- Exports are Super Admin-only until they respect department scoping (PLAN Step 6). --}}
-                @if($isSuperAdmin)
+                {{-- Exports carry the current filters, so the file matches what's on screen. --}}
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('reports.pdf') }}" class="bg-white border border-gray-200 px-4 py-2 rounded-lg text-sm font-semibold text-gray-700 flex items-center gap-2 hover:bg-gray-50 transition-colors shadow-sm">
+                    <a href="{{ route('reports.pdf', request()->query()) }}" class="bg-white border border-gray-200 px-4 py-2 rounded-lg text-sm font-semibold text-gray-700 flex items-center gap-2 hover:bg-gray-50 transition-colors shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                         Export PDF
                     </a>
-                    <a href="{{ route('reports.excel') }}" class="bg-[#1b8c00] px-4 py-2 rounded-lg text-sm font-bold text-white flex items-center gap-2 hover:bg-[#167000] transition-colors shadow-md">
+                    <a href="{{ route('reports.excel', request()->query()) }}" class="bg-[#1b8c00] px-4 py-2 rounded-lg text-sm font-bold text-white flex items-center gap-2 hover:bg-[#167000] transition-colors shadow-md">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                         </svg>
                         Export Excel
                     </a>
                 </div>
-                @endif
             </div>
 
             <!-- Filter Bar -->

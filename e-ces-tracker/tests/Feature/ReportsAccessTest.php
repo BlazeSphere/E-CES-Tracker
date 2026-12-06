@@ -43,21 +43,21 @@ class ReportsAccessTest extends TestCase
             ->assertDontSee('SE Bridge Repair');
     }
 
-    public function test_admin_does_not_see_department_filter_or_export_buttons(): void
+    public function test_admin_sees_export_buttons_but_no_department_filter(): void
     {
         $this->actingAs(User::factory()->admin('SIT')->create())
             ->get(route('reports.index'))
             ->assertDontSee('All Departments')
-            ->assertDontSee('Export PDF')
-            ->assertDontSee('Export Excel');
+            ->assertSee('Export PDF')
+            ->assertSee('Export Excel');
     }
 
-    public function test_admin_cannot_download_exports_yet(): void
+    public function test_admin_can_download_exports(): void
     {
         $admin = User::factory()->admin('SIT')->create();
 
-        $this->actingAs($admin)->get(route('reports.excel'))->assertForbidden();
-        $this->actingAs($admin)->get(route('reports.pdf'))->assertForbidden();
+        $this->actingAs($admin)->get(route('reports.excel'))->assertOk();
+        $this->actingAs($admin)->get(route('reports.pdf'))->assertOk();
     }
 
     public function test_super_admin_sees_every_department(): void

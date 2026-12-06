@@ -34,10 +34,6 @@ Route::middleware(['auth', 'role:0'])->group(function () {
     Route::delete('/settings/category/{category}', [SettingsController::class, 'destroyCategory'])->name('settings.category.destroy');
 
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
-
-    // Exports stay Super Admin-only until they respect department scoping (PLAN Step 6).
-    Route::get('/reports/export/excel', [ReportController::class, 'downloadExcel'])->name('reports.excel');
-    Route::get('/reports/export/pdf', [ReportController::class, 'downloadPDF'])->name('reports.pdf');
 });
 
 Route::middleware(['auth'])->group(function () {
@@ -45,6 +41,8 @@ Route::middleware(['auth'])->group(function () {
 
     // Super Admin sees every department; Admins are scoped to their own in the controller.
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export/excel', [ReportController::class, 'downloadExcel'])->name('reports.excel');
+    Route::get('/reports/export/pdf', [ReportController::class, 'downloadPDF'])->name('reports.pdf');
 
     Route::resource('surveys', SurveyController::class);
 

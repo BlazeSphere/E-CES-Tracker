@@ -10,6 +10,7 @@ use App\Models\School;
 use App\Models\Survey;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
@@ -22,47 +23,18 @@ class ReportController extends Controller
     public function index(Request $request)
     {
         $user = auth()->user();
-        $isSuperAdmin = $user->role === User::ROLE_SUPER_ADMIN;
+        $isSuperAdmin = $this->isSuperAdmin();
 
-        // 1. Capture filters
+        // Filter values echoed back into the filter bar
         $dateRange = $request->input('date_range');
         $category = $request->input('category');
+        $department = $this->resolveDepartment($request);
 
-        // Admins are always forced to their own department; any ?department= they send is ignored.
-        $department = $isSuperAdmin ? $request->input('department') : $user->department;
-
-        // Fetch all schools for the filter dropdown
         $schools = School::all();
         $categories = Category::orderBy('name')->get();
 
-        // Helper to apply filters to a query
-        $applyFilters = function ($query) use ($dateRange, $category, $department) {
-            $query->when($category && $category !== 'All Projects', function ($q) use ($category) {
-                return $q->where('category', $category);
-            });
-
-            // If Super Admin, they can filter by any department or see all
-            // If not Super Admin, they are restricted to their own department (set above)
-            $query->when($department && $department !== 'All Departments', function ($q) use ($department) {
-                return $q->where('department', $department);
-            });
-
-            if ($dateRange) {
-                if ($dateRange === 'Last 30 Days') {
-                    $query->where('created_at', '>=', now()->subDays(30));
-                } elseif ($dateRange === 'Last Quarter') {
-                    $query->where('created_at', '>=', now()->subMonths(3));
-                } elseif ($dateRange === 'Current Year') {
-                    $query->whereYear('created_at', date('Y'));
-                }
-            }
-
-            return $query;
-        };
-
-        // 2. Stats
-        $statsQuery = Project::query();
-        $applyFilters($statsQuery);
+        // Stats
+        $statsQuery = $this->applyFilters(Project::query(), $request);
 
         $stats = [
             'totalProjects' => $statsQuery->count(),
@@ -79,7 +51,7 @@ class ReportController extends Controller
             })->count(),
         ];
 
-        // 3. Pie Chart: Group by category (Admin) or department (Super Admin)
+        // Pie Chart: Group by category (Admin) or department (Super Admin)
         if ($isSuperAdmin) {
             $distributionQuery = Project::select('department as label', DB::raw('count(*) as count'))
                 ->whereNotNull('department');
@@ -90,14 +62,12 @@ class ReportController extends Controller
             $chartTitle = 'Project Distribution by Category';
         }
 
-        $applyFilters($distributionQuery);
-        $distributionData = $distributionQuery->groupBy('label')->get();
+        $distributionData = $this->applyFilters($distributionQuery, $request)->groupBy('label')->get();
 
-        // 4. Bar Chart: Monthly counts for current year
+        // Bar Chart: Monthly counts for current year.
         // Grouped in PHP so the query stays database-agnostic (MySQL/Postgres/SQLite).
-        $monthlyQuery = Project::select('created_at')->whereYear('created_at', date('Y'));
-        $applyFilters($monthlyQuery);
-        $monthlyData = $monthlyQuery->get()
+        $monthlyData = $this->applyFilters(Project::select('created_at')->whereYear('created_at', date('Y')), $request)
+            ->get()
             ->groupBy(fn ($project) => $project->created_at->month)
             ->sortKeys()
             ->map(fn ($group, $monthNum) => [
@@ -107,10 +77,11 @@ class ReportController extends Controller
             ])
             ->values();
 
-        // 5. Table: Projects ordered by impact score (respecting filters)
-        $projectsQuery = Project::query();
-        $applyFilters($projectsQuery);
-        $projects = $projectsQuery->orderBy('impact_score', 'desc')->take(5)->get();
+        // Table: top projects by impact score
+        $projects = $this->applyFilters(Project::query(), $request)
+            ->orderBy('impact_score', 'desc')
+            ->take(5)
+            ->get();
 
         return view('reports.index', compact(
             'stats',
@@ -128,22 +99,69 @@ class ReportController extends Controller
     }
 
     /**
-     * Export projects to Excel.
+     * Export the projects currently shown by the report filters to Excel.
      */
-    public function downloadExcel()
+    public function downloadExcel(Request $request)
     {
-        return Excel::download(new ProjectReportExport, 'projects-report-'.date('Y-m-d').'.xlsx');
+        return Excel::download(
+            new ProjectReportExport($this->exportProjects($request)),
+            'projects-report-'.date('Y-m-d').'.xlsx'
+        );
     }
 
     /**
-     * Export projects to PDF.
+     * Export the projects currently shown by the report filters to PDF.
      */
-    public function downloadPDF()
+    public function downloadPDF(Request $request)
     {
-        $projects = Project::with(['events.community'])->latest()->get();
+        $projects = $this->exportProjects($request);
 
-        $pdf = Pdf::loadView('reports.pdf', compact('projects'));
+        return Pdf::loadView('reports.pdf', compact('projects'))
+            ->download('projects-report-'.date('Y-m-d').'.pdf');
+    }
 
-        return $pdf->download('projects-report-'.date('Y-m-d').'.pdf');
+    private function exportProjects(Request $request)
+    {
+        return $this->applyFilters(Project::query(), $request)
+            ->with('adoptedCommunity')
+            ->latest()
+            ->get();
+    }
+
+    /**
+     * The one place report filters and department scoping are applied.
+     * Used by the page and by both exports so they always agree.
+     */
+    private function applyFilters(Builder $query, Request $request): Builder
+    {
+        $category = $request->input('category');
+        $dateRange = $request->input('date_range');
+        $department = $this->resolveDepartment($request);
+
+        $query->when($category && $category !== 'All Projects', fn ($q) => $q->where('category', $category));
+
+        $query->when($department && $department !== 'All Departments', fn ($q) => $q->where('department', $department));
+
+        match ($dateRange) {
+            'Last 30 Days' => $query->where('created_at', '>=', now()->subDays(30)),
+            'Last Quarter' => $query->where('created_at', '>=', now()->subMonths(3)),
+            'Current Year' => $query->whereYear('created_at', date('Y')),
+            default => null,
+        };
+
+        return $query;
+    }
+
+    /**
+     * Super Admin: the requested department (or all). Admin: always their own; ?department= is ignored.
+     */
+    private function resolveDepartment(Request $request): ?string
+    {
+        return $this->isSuperAdmin() ? $request->input('department') : auth()->user()->department;
+    }
+
+    private function isSuperAdmin(): bool
+    {
+        return auth()->user()->role === User::ROLE_SUPER_ADMIN;
     }
 }
