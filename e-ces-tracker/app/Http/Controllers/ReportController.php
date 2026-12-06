@@ -9,7 +9,7 @@ use App\Models\School;
 use App\Exports\ProjectReportExport;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
-use Barryvdh\DomPDF\Facade as Pdf;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
@@ -94,16 +94,18 @@ class ReportController extends Controller
         $distributionData = $distributionQuery->groupBy('label')->get();
 
         // 4. Bar Chart: Monthly counts for current year
-        $monthlyQuery = Project::select(
-                DB::raw('count(*) as count'),
-                DB::raw("DATE_FORMAT(created_at, '%b') as month"),
-                DB::raw('MONTH(created_at) as month_num')
-            )
-            ->whereYear('created_at', date('Y'));
+        // Grouped in PHP so the query stays database-agnostic (MySQL/Postgres/SQLite).
+        $monthlyQuery = Project::select('created_at')->whereYear('created_at', date('Y'));
         $applyFilters($monthlyQuery);
-        $monthlyData = $monthlyQuery->groupBy('month', 'month_num')
-            ->orderBy('month_num')
-            ->get();
+        $monthlyData = $monthlyQuery->get()
+            ->groupBy(fn ($project) => $project->created_at->month)
+            ->sortKeys()
+            ->map(fn ($group, $monthNum) => [
+                'month' => $group->first()->created_at->format('M'),
+                'month_num' => $monthNum,
+                'count' => $group->count(),
+            ])
+            ->values();
 
         // 5. Table: Projects ordered by impact score (respecting filters)
         $projectsQuery = Project::query();

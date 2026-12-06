@@ -31,8 +31,8 @@ class ProjectController extends Controller
         // Apply Filters
         $query->when($search, function ($q) use ($search) {
             $q->where(function($sub) use ($search) {
-                $sub->where('project_name', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
+                $sub->whereLike('project_name', "%{$search}%")
+                    ->orWhereLike('description', "%{$search}%");
             });
         })
         ->when($status, function ($q) use ($status) {
