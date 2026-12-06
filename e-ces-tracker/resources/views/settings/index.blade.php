@@ -1,8 +1,15 @@
 <x-layouts.dashboard>
     <div x-data="{ 
-        activeTab: 'schools',
+        activeTab: @js(request('tab', 'schools')),
         showSchoolModal: false,
         showCommunityModal: false,
+        showCategoryModal: false,
+        categoryForm: { id: '', name: '' },
+
+        openCategoryModal(category = null) {
+            this.categoryForm = category ? { ...category } : { id: '', name: '' };
+            this.showCategoryModal = true;
+        },
         schoolForm: { id: '', name: '', code: '', description: '' },
         communityForm: { id: '', name: '', code: '', address: '' },
         
@@ -58,6 +65,15 @@
             </div>
         @endif
 
+        <!-- Error Message -->
+        @if($errors->any())
+            <div class="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl font-bold">
+                @foreach($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
+
         <!-- Tab System -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
             <div class="flex border-b border-gray-100">
@@ -70,6 +86,11 @@
                         :class="activeTab === 'communities' ? 'border-b-2 border-[#1b8c00] text-[#1b8c00] font-bold' : 'text-gray-400 font-medium'"
                         class="px-8 py-4 text-sm transition-all hover:bg-gray-50">
                     Adopted Communities
+                </button>
+                <button @click="activeTab = 'categories'" 
+                        :class="activeTab === 'categories' ? 'border-b-2 border-[#1b8c00] text-[#1b8c00] font-bold' : 'text-gray-400 font-medium'"
+                        class="px-8 py-4 text-sm transition-all hover:bg-gray-50">
+                    Project Categories
                 </button>
             </div>
 
@@ -172,7 +193,85 @@
                     </table>
                 </div>
             </div>
+
+            <!-- Project Categories Tab -->
+            <div x-show="activeTab === 'categories'" class="p-6 space-y-6" x-cloak>
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-gray-900 font-inter">Project Categories</h3>
+                    <button @click="openCategoryModal()" class="bg-[#1b8c00] text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-[#167000] transition-colors shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Add Category
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto border border-gray-100 rounded-xl">
+                    <table class="w-full text-left font-inter">
+                        <thead class="bg-gray-50 text-gray-500 uppercase text-[10px] font-bold tracking-wider">
+                            <tr>
+                                <th class="px-6 py-4">Name</th>
+                                <th class="px-6 py-4">Projects</th>
+                                <th class="px-6 py-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50 text-sm">
+                            @forelse($categories as $category)
+                            <tr class="hover:bg-gray-50/50">
+                                <td class="px-6 py-4 font-semibold text-gray-900">{{ $category->name }}</td>
+                                <td class="px-6 py-4 text-gray-600">{{ $category->projects_count }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-4">
+                                        <button @click="openCategoryModal(@js(['id' => $category->id, 'name' => $category->name]))"
+                                                class="text-[#1b8c00] font-bold hover:underline">
+                                            Modify
+                                        </button>
+                                        @if($category->projects_count === 0)
+                                            <form action="{{ route('settings.category.destroy', $category) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this category?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-red-600 font-bold hover:underline">Delete</button>
+                                            </form>
+                                        @else
+                                            <span class="text-gray-400 text-xs" title="Reassign or archive its projects first">In use</span>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr><td colspan="3" class="px-6 py-8 text-center text-gray-400 italic">No categories yet.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
+
+        <!-- Category Modal -->
+        <template x-if="showCategoryModal">
+            <div class="fixed inset-0 z-[100] overflow-y-auto flex items-center justify-center p-4">
+                <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" @click="showCategoryModal = false"></div>
+                <div class="relative bg-white rounded-2xl shadow-2xl max-w-lg w-full p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold text-gray-900 font-inter" x-text="categoryForm.id ? 'Rename Category' : 'Add New Category'"></h3>
+                        <button @click="showCategoryModal = false" class="text-gray-400 hover:text-gray-600"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></button>
+                    </div>
+                    <form action="{{ route('settings.category.store') }}" method="POST" class="space-y-4">
+                        @csrf
+                        <input type="hidden" name="id" x-model="categoryForm.id">
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold text-gray-400 uppercase tracking-wider font-inter">Category Name</label>
+                            <input type="text" name="name" x-model="categoryForm.name" required maxlength="255" class="w-full bg-gray-50 border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-[#1b8c00] focus:border-[#1b8c00]">
+                            <p x-show="categoryForm.id" class="text-xs text-gray-400">Renaming also updates every project in this category.</p>
+                        </div>
+                        <div class="flex gap-4 pt-4">
+                            <button type="button" @click="showCategoryModal = false" class="flex-1 py-3 border border-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-50 transition-colors">Cancel</button>
+                            <button type="submit" class="flex-1 py-3 bg-[#1b8c00] text-white font-bold rounded-xl hover:bg-[#167000] shadow-md transition-all">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </template>
 
         <!-- School Modal -->
         <template x-if="showSchoolModal">

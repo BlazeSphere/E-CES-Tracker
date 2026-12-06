@@ -7,7 +7,7 @@
             id: '',
             project_name: '',
             description: '',
-            category: 'Outreach',
+            category: @js($categories->first()?->name ?? ''),
             status: @js(\App\Models\Project::STATUS_PLANNED),
             user_id: '',
             department: '',
@@ -244,10 +244,9 @@
                             <div class="space-y-2">
                                 <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest">Project Category</label>
                                 <select name="category" required class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
-                                    <option value="Outreach">Outreach</option>
-                                    <option value="Environmental">Environmental</option>
-                                    <option value="Educational">Educational</option>
-                                    <option value="Health">Health</option>
+                                    @foreach($categories as $categoryOption)
+                                        <option value="{{ $categoryOption->name }}">{{ $categoryOption->name }}</option>
+                                    @endforeach
                                 </select>
                             </div>
                             <div class="space-y-2">
@@ -332,10 +331,9 @@
                             <div class="space-y-2">
                                 <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest">Project Category</label>
                                 <select name="category" required x-model="editingProject.category" class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
-                                    <option value="Outreach">Outreach</option>
-                                    <option value="Environmental">Environmental</option>
-                                    <option value="Educational">Educational</option>
-                                    <option value="Health">Health</option>
+                                    @foreach($categories as $categoryOption)
+                                        <option value="{{ $categoryOption->name }}">{{ $categoryOption->name }}</option>
+                                    @endforeach
                                 </select>
                             </div>
                             <div class="space-y-2">

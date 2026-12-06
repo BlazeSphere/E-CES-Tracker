@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -57,6 +58,7 @@ class ProjectStatusTest extends TestCase
     public function test_store_rejects_an_unknown_status(): void
     {
         $admin = User::factory()->admin('SIT')->create();
+        Category::factory()->create(['name' => 'Environmental']);
 
         $this->actingAs($admin)
             ->post('/projects', [
@@ -74,6 +76,7 @@ class ProjectStatusTest extends TestCase
     public function test_store_accepts_a_valid_status(): void
     {
         $admin = User::factory()->admin('SIT')->create();
+        Category::factory()->create(['name' => 'Environmental']);
 
         $this->actingAs($admin)
             ->post('/projects', [

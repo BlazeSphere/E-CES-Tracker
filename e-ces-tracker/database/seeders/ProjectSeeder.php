@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\Project;
 use App\Models\School;
 use App\Models\Survey;
@@ -23,7 +24,7 @@ class ProjectSeeder extends Seeder
             return;
         }
 
-        $categories = ['Outreach', 'Environmental', 'Educational', 'Health'];
+        $categories = Category::pluck('name')->all();
         $statuses = Project::STATUSES;
 
         // Seed SIT specific projects for the Admin Dashboard

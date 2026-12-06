@@ -47,10 +47,9 @@
                     <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider font-inter">Category</label>
                     <select name="category" class="block w-48 bg-gray-50 border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-[#1b8c00] focus:border-[#1b8c00]">
                         <option value="All Projects">All Projects</option>
-                        <option value="Outreach" {{ $category == 'Outreach' ? 'selected' : '' }}>Outreach</option>
-                        <option value="Environmental" {{ $category == 'Environmental' ? 'selected' : '' }}>Environmental</option>
-                        <option value="Educational" {{ $category == 'Educational' ? 'selected' : '' }}>Educational</option>
-                        <option value="Health" {{ $category == 'Health' ? 'selected' : '' }}>Health</option>
+                        @foreach($categories as $categoryOption)
+                            <option value="{{ $categoryOption->name }}" @selected($category === $categoryOption->name)>{{ $categoryOption->name }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="space-y-1">

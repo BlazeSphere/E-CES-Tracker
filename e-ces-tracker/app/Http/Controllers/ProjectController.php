@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AdoptedCommunity;
+use App\Models\Category;
 use App\Models\Project;
 use App\Models\School;
 use App\Models\User;
@@ -56,8 +57,9 @@ class ProjectController extends Controller
         $users = User::where('department', $user->department)->get();
         $schools = School::all();
         $communities = AdoptedCommunity::all();
+        $categories = Category::orderBy('name')->get();
 
-        return view('projects.index', compact('projects', 'stats', 'users', 'schools', 'communities', 'search', 'status', 'department'));
+        return view('projects.index', compact('projects', 'stats', 'users', 'schools', 'communities', 'categories', 'search', 'status', 'department'));
     }
 
     /**
@@ -79,7 +81,7 @@ class ProjectController extends Controller
         $validated = $request->validate([
             'project_name' => 'required|string|max:255',
             'description' => 'required|string',
-            'category' => 'required|string',
+            'category' => 'required|string|exists:categories,name',
             'status' => ['required', Rule::in(Project::STATUSES)],
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
@@ -126,7 +128,7 @@ class ProjectController extends Controller
         $validated = $request->validate([
             'project_name' => 'required|string|max:255',
             'description' => 'required|string',
-            'category' => 'required|string',
+            'category' => 'required|string|exists:categories,name',
             'status' => ['required', Rule::in(Project::STATUSES)],
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',

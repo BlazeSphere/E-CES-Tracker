@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Project;
-use App\Models\Survey;
-use App\Models\Community;
-use App\Models\School;
 use App\Exports\ProjectReportExport;
-use Illuminate\Http\Request;
-use Maatwebsite\Excel\Facades\Excel;
+use App\Models\Category;
+use App\Models\Community;
+use App\Models\Project;
+use App\Models\School;
+use App\Models\Survey;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController extends Controller
 {
@@ -28,15 +29,16 @@ class ReportController extends Controller
         $department = $request->input('department');
 
         // If not super admin, force their own department
-        if (!$isSuperAdmin) {
+        if (! $isSuperAdmin) {
             $department = $user->department;
         }
 
         // Fetch all schools for the filter dropdown
         $schools = School::all();
+        $categories = Category::orderBy('name')->get();
 
         // Helper to apply filters to a query
-        $applyFilters = function ($query) use ($dateRange, $category, $department, $isSuperAdmin, $user) {
+        $applyFilters = function ($query) use ($dateRange, $category, $department) {
             $query->when($category && $category !== 'All Projects', function ($q) use ($category) {
                 return $q->where('category', $category);
             });
@@ -66,14 +68,14 @@ class ReportController extends Controller
 
         $stats = [
             'totalProjects' => $statsQuery->count(),
-            'completedSurveys' => Survey::when(!$isSuperAdmin, function($q) use ($user) {
-                return $q->whereHas('creator', function($sq) use ($user) {
+            'completedSurveys' => Survey::when(! $isSuperAdmin, function ($q) use ($user) {
+                return $q->whereHas('creator', function ($sq) use ($user) {
                     $sq->where('department', $user->department);
                 });
-            })->count(), 
+            })->count(),
             'totalVolunteers' => $statsQuery->sum('volunteers_count'),
-            'activeCommunities' => Community::when(!$isSuperAdmin, function($q) use ($user) {
-                return $q->whereHas('projects', function($pq) use ($user) {
+            'activeCommunities' => Community::when(! $isSuperAdmin, function ($q) use ($user) {
+                return $q->whereHas('projects', function ($pq) use ($user) {
                     $pq->where('department', $user->department);
                 });
             })->count(),
@@ -89,7 +91,7 @@ class ReportController extends Controller
                 ->whereNotNull('category');
             $chartTitle = 'Project Distribution by Category';
         }
-        
+
         $applyFilters($distributionQuery);
         $distributionData = $distributionQuery->groupBy('label')->get();
 
@@ -113,14 +115,15 @@ class ReportController extends Controller
         $projects = $projectsQuery->orderBy('impact_score', 'desc')->take(5)->get();
 
         return view('reports.index', compact(
-            'stats', 
-            'distributionData', 
-            'monthlyData', 
-            'projects', 
-            'dateRange', 
-            'category', 
+            'stats',
+            'distributionData',
+            'monthlyData',
+            'projects',
+            'dateRange',
+            'category',
             'department',
             'schools',
+            'categories',
             'isSuperAdmin',
             'chartTitle'
         ));
@@ -131,7 +134,7 @@ class ReportController extends Controller
      */
     public function downloadExcel()
     {
-        return Excel::download(new ProjectReportExport, 'projects-report-' . date('Y-m-d') . '.xlsx');
+        return Excel::download(new ProjectReportExport, 'projects-report-'.date('Y-m-d').'.xlsx');
     }
 
     /**
@@ -140,9 +143,9 @@ class ReportController extends Controller
     public function downloadPDF()
     {
         $projects = Project::with(['events.community'])->latest()->get();
-        
+
         $pdf = Pdf::loadView('reports.pdf', compact('projects'));
-        
-        return $pdf->download('projects-report-' . date('Y-m-d') . '.pdf');
+
+        return $pdf->download('projects-report-'.date('Y-m-d').'.pdf');
     }
 }

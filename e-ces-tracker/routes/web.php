@@ -1,16 +1,14 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\AuditLogController;
-use App\Http\Controllers\ReportController;
-
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SurveyController;
-use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuthenticatedSessionController::class, 'create']);
 
@@ -18,8 +16,8 @@ Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('l
 Route::post('/login', [AuthenticatedSessionController::class, 'store']);
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-Route::get('/account-locked', function () { 
-    return view('errors.account-locked'); 
+Route::get('/account-locked', function () {
+    return view('errors.account-locked');
 })->name('account.locked');
 
 Route::middleware(['auth', 'role:0'])->group(function () {
@@ -32,6 +30,8 @@ Route::middleware(['auth', 'role:0'])->group(function () {
     Route::delete('/settings/school/{school}', [SettingsController::class, 'destroySchool'])->name('settings.school.destroy');
     Route::post('/settings/community', [SettingsController::class, 'storeCommunity'])->name('settings.community.store');
     Route::delete('/settings/community/{community}', [SettingsController::class, 'destroyCommunity'])->name('settings.community.destroy');
+    Route::post('/settings/category', [SettingsController::class, 'storeCategory'])->name('settings.category.store');
+    Route::delete('/settings/category/{category}', [SettingsController::class, 'destroyCategory'])->name('settings.category.destroy');
 
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 
