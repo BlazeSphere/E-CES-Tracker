@@ -75,27 +75,29 @@
 
                         <div>
                             <h3 class="font-afacad font-bold text-2xl mb-6">Quick Links</h3>
+<p class="font-inter text-[10px] uppercase tracking-widest opacity-70 -mt-5 mb-4">Links coming soon</p>
                             <ul class="font-crimson space-y-1 text-sm text-white/90">
-                                <li><a href="#" class="underline hover:text-white">LMS</a></li>
-                                <li><a href="#" class="underline hover:text-white">MAMS - STUDENTS</a></li>
-                                <li><a href="#" class="underline hover:text-white">MAMS - PARENTS</a></li>
-                                <li><a href="#" class="underline hover:text-white">MAMS - FACULTY</a></li>
-                                <li><a href="#" class="underline hover:text-white">DWCC E-LIBRARY</a></li>
-                                <li><a href="#" class="underline hover:text-white">DCWW WEBSITE</a></li>
+                                <li><span class="opacity-60 cursor-not-allowed" title="LMS (coming soon)" aria-disabled="true">LMS</span></li>
+                                <li><span class="opacity-60 cursor-not-allowed" title="MAMS - STUDENTS (coming soon)" aria-disabled="true">MAMS - STUDENTS</span></li>
+                                <li><span class="opacity-60 cursor-not-allowed" title="MAMS - PARENTS (coming soon)" aria-disabled="true">MAMS - PARENTS</span></li>
+                                <li><span class="opacity-60 cursor-not-allowed" title="MAMS - FACULTY (coming soon)" aria-disabled="true">MAMS - FACULTY</span></li>
+                                <li><span class="opacity-60 cursor-not-allowed" title="DWCC E-LIBRARY (coming soon)" aria-disabled="true">DWCC E-LIBRARY</span></li>
+                                <li><span class="opacity-60 cursor-not-allowed" title="DWCC WEBSITE (coming soon)" aria-disabled="true">DWCC WEBSITE</span></li>
                             </ul>
                         </div>
 
                         <div>
                             <h3 class="font-crimson font-bold text-2xl mb-6">Contact Us</h3>
+<p class="font-inter text-[10px] uppercase tracking-widest opacity-70 -mt-5 mb-4">Links coming soon</p>
                             <div class="space-y-4">
-                                <a href="#" class="flex items-center gap-3 hover:text-white text-sm">
+                                <span class="flex items-center gap-3 text-sm opacity-60 cursor-not-allowed" title="Facebook (coming soon)" aria-disabled="true">
                                     <img src="{{ asset('images/icons/facebook.png') }}" onerror="this.onerror=null; this.src='{{ asset('images/icons/plus-circle.png') }}';" class="w-6 h-6 brightness-0 invert" alt="Facebook">
                                     <span class="font-crimson font-semibold text-lg">Facebook</span>
-                                </a>
-                                <a href="#" class="flex items-center gap-3 hover:text-white text-sm">
+                                </span>
+                                <span class="flex items-center gap-3 text-sm opacity-60 cursor-not-allowed" title="Instagram (coming soon)" aria-disabled="true">
                                     <img src="{{ asset('images/icons/instagram.png') }}" onerror="this.onerror=null; this.src='{{ asset('images/icons/plus-circle.png') }}';" class="w-6 h-6 brightness-0 invert" alt="Instagram">
                                     <span class="font-crimson font-semibold text-lg">Instagram</span>
-                                </a>
+                                </span>
                             </div>
                         </div>
 

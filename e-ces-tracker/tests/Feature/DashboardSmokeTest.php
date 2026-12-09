@@ -165,6 +165,23 @@ class DashboardSmokeTest extends TestCase
             ->assertDontSee('href="#" title="Attendance Tracking"', false);
     }
 
+    public function test_footer_has_no_dead_links_on_login_or_dashboard(): void
+    {
+        $pages = [
+            $this->get('/login'),
+            $this->actingAs(User::factory()->admin('SIT')->create())->get('/dashboard'),
+        ];
+
+        foreach ($pages as $page) {
+            $page->assertOk()
+                ->assertDontSee('href="#"', false)
+                ->assertSee('title="LMS (coming soon)"', false)
+                ->assertSee('title="Facebook (coming soon)"', false)
+                ->assertSee('DWCC WEBSITE')
+                ->assertDontSee('DCWW');
+        }
+    }
+
     public function test_support_center_is_greyed_out_for_both_roles(): void
     {
         foreach ([User::factory()->superAdmin()->create(), User::factory()->admin('SIT')->create()] as $user) {
