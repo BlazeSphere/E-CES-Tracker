@@ -93,7 +93,13 @@ class SurveyController extends Controller
         $this->authorizeSurvey($survey);
         $survey->load(['questions', 'project', 'creator']);
 
-        return view('surveys.show', compact('survey'));
+        $results = $survey->results();
+        $responses = $survey->responses()
+            ->with(['answers', 'encoder'])
+            ->latest()
+            ->paginate(20);
+
+        return view('surveys.show', compact('survey', 'results', 'responses'));
     }
 
     /**

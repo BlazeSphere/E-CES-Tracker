@@ -7,6 +7,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SurveyController;
+use App\Http\Controllers\SurveyResponseController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,11 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name
 Route::get('/account-locked', function () {
     return view('errors.account-locked');
 })->name('account.locked');
+
+// Public survey link: anyone with the token can answer an active survey, no login.
+Route::get('/s/{token}', [SurveyResponseController::class, 'show'])->name('surveys.public.show');
+Route::post('/s/{token}', [SurveyResponseController::class, 'store'])->middleware('throttle:10,1')->name('surveys.public.store');
+Route::get('/s/{token}/thanks', [SurveyResponseController::class, 'thanks'])->name('surveys.public.thanks');
 
 Route::middleware(['auth', 'role:0'])->group(function () {
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
@@ -44,6 +50,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/reports/export/excel', [ReportController::class, 'downloadExcel'])->name('reports.excel');
     Route::get('/reports/export/pdf', [ReportController::class, 'downloadPDF'])->name('reports.pdf');
 
+    Route::get('surveys/{survey}/encode', [SurveyResponseController::class, 'encode'])->name('surveys.encode');
+    Route::post('surveys/{survey}/encode', [SurveyResponseController::class, 'storeEncoded'])->name('surveys.encode.store');
+    Route::delete('surveys/{survey}/responses/{response}', [SurveyResponseController::class, 'destroy'])->scopeBindings()->name('surveys.responses.destroy');
     Route::resource('surveys', SurveyController::class);
 
     Route::get('projects/suggest', [ProjectController::class, 'suggest'])->name('projects.suggest');

@@ -131,8 +131,6 @@ class ProjectSeeder extends Seeder
             'title' => ($status === 'closed' ? 'Post-Activity Evaluation: ' : 'Participant Feedback: ').$project->project_name,
             'description' => "Feedback from participants of {$project->project_name}.",
             'status' => $status,
-            'respondents_count' => $status === 'draft' ? 0 : mt_rand(15, 120),
-            'satisfaction_score' => $status === 'draft' ? 0 : mt_rand(35, 50) / 10,
             'department' => $project->department,
             'form_data' => json_encode([]),
             'created_by' => $creatorId,
@@ -145,5 +143,47 @@ class ProjectSeeder extends Seeder
             ['question_text' => 'Which part of the activity helped you most?', 'type' => 'multiple_choice', 'is_required' => false, 'choices' => ['Seminar / talk', 'Hands-on activity', 'Distribution of goods', 'Consultation']],
             ['question_text' => 'Any suggestions for the next activity?', 'type' => 'text', 'is_required' => false],
         ]);
+
+        if ($status !== 'draft') {
+            $this->seedResponsesFor($survey, $creatorId);
+        }
+    }
+
+    private const SAMPLE_NAMES = ['Maria Santos', 'Jose Reyes', 'Ana Cruz', 'Pedro Garcia', 'Liza Mendoza', 'Carlo Bautista'];
+
+    private const SAMPLE_SUGGESTIONS = [
+        'More activities like this, please.',
+        'Hold it on a weekend so more people can join.',
+        'Bring more volunteers next time.',
+        'Thank you to the students and teachers!',
+        'Longer sessions would help.',
+    ];
+
+    /**
+     * Sample answers so results pages and stats have real data: mostly online and
+     * anonymous, some with a name, about one in five encoded from paper by staff.
+     */
+    private function seedResponsesFor(Survey $survey, int $encoderId): void
+    {
+        [$rating, $choice, $suggestion] = $survey->questions()->orderBy('id')->get()->all();
+
+        foreach (range(1, mt_rand(6, 25)) as $i) {
+            $response = $survey->responses()->create([
+                'respondent_name' => mt_rand(1, 100) <= 30 ? self::SAMPLE_NAMES[array_rand(self::SAMPLE_NAMES)] : null,
+                'encoded_by' => mt_rand(1, 100) <= 20 ? $encoderId : null,
+            ]);
+
+            $answers = [
+                ['survey_question_id' => $rating->id, 'value' => (string) (mt_rand(1, 100) <= 75 ? mt_rand(4, 5) : mt_rand(2, 3))],
+                ['survey_question_id' => $choice->id, 'value' => $choice->choices[array_rand($choice->choices)]],
+            ];
+            if (mt_rand(1, 100) <= 35) {
+                $answers[] = ['survey_question_id' => $suggestion->id, 'value' => self::SAMPLE_SUGGESTIONS[array_rand(self::SAMPLE_SUGGESTIONS)]];
+            }
+
+            $response->answers()->createMany($answers);
+        }
+
+        $survey->recalculateStats();
     }
 }
