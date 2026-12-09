@@ -140,4 +140,14 @@ class DashboardSmokeTest extends TestCase
             ->assertOk()
             ->assertSee('showAddUserModal: true', false);
     }
+
+    public function test_super_admin_sidebar_links_to_surveys(): void
+    {
+        // Sidebar links carry their label as the title attribute.
+        $this->actingAs(User::factory()->superAdmin()->create())
+            ->get(route('surveys.index'))
+            ->assertOk()
+            ->assertSee('title="Surveys"', false)
+            ->assertSee(route('surveys.index'));
+    }
 }

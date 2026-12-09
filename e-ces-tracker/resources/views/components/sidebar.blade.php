@@ -14,6 +14,9 @@
             <x-sidebar-link href="{{ route('projects.index') }}" :active="request()->routeIs('projects.*')" icon="briefcase">
                 Institutional Projects
             </x-sidebar-link>
+            <x-sidebar-link href="{{ route('surveys.index') }}" :active="request()->routeIs('surveys.*')" icon="document-add">
+                Surveys
+            </x-sidebar-link>
             <x-sidebar-link href="{{ route('archive.index') }}" :active="request()->routeIs('archive.*')" icon="archive">
                 Archive
             </x-sidebar-link>
@@ -32,7 +35,8 @@
             <x-sidebar-link href="{{ route('surveys.create') }}" :active="request()->routeIs('surveys.create')" icon="document-add">
                 Survey Builder
             </x-sidebar-link>
-            <x-sidebar-link href="{{ route('surveys.index') }}" :active="request()->routeIs('surveys.index')" icon="chart-bar">
+            {{-- Stays highlighted on a survey's own pages (show, edit, encode), not only the list. --}}
+            <x-sidebar-link href="{{ route('surveys.index') }}" :active="request()->routeIs('surveys.*') && ! request()->routeIs('surveys.create')" icon="chart-bar">
                 Survey Results
             </x-sidebar-link>
             <x-sidebar-link href="{{ route('projects.index') }}" :active="request()->routeIs('projects.*')" icon="briefcase">
