@@ -141,6 +141,30 @@ class DashboardSmokeTest extends TestCase
             ->assertSee('showAddUserModal: true', false);
     }
 
+    public function test_admin_dashboard_shows_the_projects_real_person_in_charge(): void
+    {
+        $admin = User::factory()->admin('SIT')->create(['name' => 'Dashboard Viewer']);
+        $lead = User::factory()->admin('SIT')->create(['name' => 'Maria Lead']);
+        User::factory()->admin('SIT')->create(['name' => 'Unrelated Colleague']);
+        Project::factory()->create(['department' => 'SIT', 'status' => Project::STATUS_IN_PROGRESS, 'user_id' => $lead->id]);
+
+        $this->actingAs($admin)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Person in Charge')
+            ->assertSee('Maria Lead')
+            ->assertDontSee('Unrelated Colleague')
+            ->assertDontSee('Attendees/Members');
+    }
+
+    public function test_attendance_tracking_is_greyed_out_not_a_dead_link(): void
+    {
+        $this->actingAs(User::factory()->admin('SIT')->create())->get('/dashboard')
+            ->assertOk()
+            ->assertSee('title="Attendance Tracking (coming soon)"', false)
+            ->assertSee('aria-disabled="true"', false)
+            ->assertDontSee('href="#" title="Attendance Tracking"', false);
+    }
+
     public function test_super_admin_sidebar_links_to_surveys(): void
     {
         // Sidebar links carry their label as the title attribute.

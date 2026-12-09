@@ -84,20 +84,20 @@
 
                         <div class="mt-auto flex justify-between items-end gap-8">
                             <div class="space-y-6 flex-grow">
-                                <h5 class="text-sm font-bold text-gray-900 uppercase tracking-widest border-b border-emerald-100 pb-2">Attendees/Members</h5>
-                                <div class="grid grid-cols-2 gap-4">
-                                    @foreach($projectMembers as $member)
-                                    <div class="flex items-center gap-3 bg-gray-50 p-2 rounded-lg border border-transparent hover:border-emerald-200 transition-colors">
-                                        <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-xs font-bold text-emerald-700 shadow-inner">
-                                            {{ strtoupper(substr($member->name, 0, 1)) }}
-                                        </div>
-                                        <div>
-                                            <p class="text-xs font-bold text-gray-900">{{ $member->name }}</p>
-                                            <p class="text-[10px] text-emerald-600 font-semibold">Lead Organizer</p>
-                                        </div>
+                                <h5 class="text-sm font-bold text-gray-900 uppercase tracking-widest border-b border-emerald-100 pb-2">Person in Charge</h5>
+                                @if($latestProject->user)
+                                <div class="flex items-center gap-3 bg-gray-50 p-2 rounded-lg border border-transparent hover:border-emerald-200 transition-colors w-fit pr-6">
+                                    <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-xs font-bold text-emerald-700 shadow-inner">
+                                        {{ strtoupper(substr($latestProject->user->name, 0, 1)) }}
                                     </div>
-                                    @endforeach
+                                    <div>
+                                        <p class="text-xs font-bold text-gray-900">{{ $latestProject->user->name }}</p>
+                                        <p class="text-[10px] text-emerald-600 font-semibold">Lead Organizer</p>
+                                    </div>
                                 </div>
+                                @else
+                                <p class="text-xs text-gray-400 italic">No person in charge assigned.</p>
+                                @endif
                             </div>
                             <div class="w-72 bg-emerald-100 rounded-xl p-6 self-stretch flex flex-col border border-emerald-200 shadow-inner">
                                 <p class="text-[10px] font-bold text-emerald-900 mb-4 uppercase tracking-widest">Budget Utilization</p>

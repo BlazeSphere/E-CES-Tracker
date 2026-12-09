@@ -39,10 +39,8 @@ class DashboardController extends Controller
             // Adopted communities this department's projects reach.
             'communitiesCount' => (clone $projectQuery)->whereNotNull('adopted_community_id')->distinct()->count('adopted_community_id'),
             'activeProjectsList' => $activeProjects,
+            // The view shows its person in charge ($latestProject->user, eager-loaded above).
             'latestProject' => $latestProject,
-            'projectMembers' => $latestProject
-                ? User::where('department', $user->department)->take(3)->get()
-                : collect(),
             'recentSurveys' => (clone $surveyQuery)->latest()->take(3)->get(),
         ]);
     }
