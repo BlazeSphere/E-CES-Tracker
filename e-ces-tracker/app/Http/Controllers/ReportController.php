@@ -26,6 +26,7 @@ class ReportController extends Controller
         $dateRange = $request->input('date_range');
         $category = $request->input('category');
         $department = $this->resolveDepartment($request);
+        $includeArchived = $request->boolean('include_archived');
 
         $schools = School::all();
         $categories = Category::orderBy('name')->get();
@@ -95,6 +96,7 @@ class ReportController extends Controller
             'schools',
             'categories',
             'isSuperAdmin',
+            'includeArchived',
             'chartTitle'
         ));
     }
@@ -138,6 +140,11 @@ class ReportController extends Controller
         $category = $request->input('category');
         $dateRange = $request->input('date_range');
         $department = $this->resolveDepartment($request);
+
+        // Archived projects are left out unless the "Include archived" box is ticked.
+        if ($request->boolean('include_archived')) {
+            $query->withTrashed();
+        }
 
         $query->when($category && $category !== 'All Projects', fn ($q) => $q->where('category', $category));
 

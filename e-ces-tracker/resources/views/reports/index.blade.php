@@ -66,6 +66,10 @@
                     </select>
                 </div>
                 @endif
+                <label class="flex items-center gap-2 py-2 text-sm font-semibold text-gray-600 cursor-pointer">
+                    <input type="checkbox" name="include_archived" value="1" @checked($includeArchived) class="rounded border-gray-300 text-[#1b8c00] focus:ring-[#1b8c00]">
+                    Include archived
+                </label>
                 <button type="submit" class="bg-gray-100 hover:bg-gray-200 text-gray-600 px-6 py-2 rounded-lg text-sm font-bold transition-colors">
                     Apply Filters
                 </button>
@@ -199,7 +203,7 @@
                     <tbody class="divide-y divide-gray-100">
                         @forelse($projects as $project)
                         <tr class="hover:bg-gray-50 transition-colors">
-                            <td class="px-6 py-4 font-bold text-gray-900 text-sm">{{ $project->project_name }}</td>
+                            <td class="px-6 py-4 font-bold text-gray-900 text-sm">{{ $project->project_name }} @if($project->trashed()) <x-archived-badge /> @endif</td>
                             <td class="px-6 py-4">
                                 <x-school-tag :code="$project->department" />
                             </td>

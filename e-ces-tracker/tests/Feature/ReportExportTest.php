@@ -123,4 +123,53 @@ class ReportExportTest extends TestCase
             ->assertSee(e(route('reports.pdf', ['category' => 'Health', 'date_range' => 'Current Year'])), false)
             ->assertSee(e(route('reports.excel', ['category' => 'Health', 'date_range' => 'Current Year'])), false);
     }
+
+    // --- Archived projects ---------------------------------------------------
+
+    public function test_archived_projects_are_left_out_unless_included(): void
+    {
+        Project::where('project_name', 'SIT Coding Camp')->first()->delete();
+        $admin = User::factory()->admin('SIT')->create();
+
+        $this->assertSame(['Old SIT Drive', 'SIT Health Fair'], $this->excelNames($admin));
+        $this->assertSame(['Old SIT Drive', 'SIT Health Fair'], $this->pdfNames($admin));
+
+        $withArchived = ['Old SIT Drive', 'SIT Coding Camp', 'SIT Health Fair'];
+        $this->assertSame($withArchived, $this->excelNames($admin, ['include_archived' => 1]));
+        $this->assertSame($withArchived, $this->pdfNames($admin, ['include_archived' => 1]));
+    }
+
+    public function test_include_archived_keeps_department_scoping(): void
+    {
+        Project::where('project_name', 'SE Bridge Repair')->first()->delete();
+
+        $names = $this->excelNames(User::factory()->admin('SIT')->create(), ['include_archived' => 1, 'department' => 'SE']);
+
+        $this->assertNotContains('SE Bridge Repair', $names);
+    }
+
+    public function test_reports_page_counts_archived_only_when_included(): void
+    {
+        Project::where('project_name', 'SIT Coding Camp')->first()->delete();
+        $admin = User::factory()->admin('SIT')->create();
+
+        $this->actingAs($admin)->get(route('reports.index'))
+            ->assertViewHas('stats', fn ($stats) => $stats['totalProjects'] === 2)
+            ->assertViewHas('includeArchived', false);
+
+        $this->actingAs($admin)->get(route('reports.index', ['include_archived' => 1]))
+            ->assertViewHas('stats', fn ($stats) => $stats['totalProjects'] === 3)
+            ->assertSee('name="include_archived" value="1" checked', false)
+            ->assertSee(e(route('reports.excel', ['include_archived' => 1])), false);
+    }
+
+    public function test_excel_marks_archived_rows(): void
+    {
+        $project = Project::where('project_name', 'SIT Coding Camp')->first();
+        $project->delete();
+
+        $html = (new ProjectReportExport(collect([$project->fresh()])))->view()->render();
+
+        $this->assertStringContainsString('(Archived)', $html);
+    }
 }
