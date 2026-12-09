@@ -458,6 +458,9 @@
                     <!-- Footer Actions -->
                     <div class="bg-gray-50 p-8 flex justify-end gap-4 border-t border-gray-100">
                         <button type="button" @click="isViewModalOpen = false" class="px-6 py-3 text-sm font-bold text-gray-400 uppercase tracking-widest hover:text-gray-600 transition-colors">Close</button>
+                        <a :href="'{{ url('projects') }}/' + viewingProject.id + '/report'" target="_blank" rel="noopener" class="border-2 border-emerald-800 text-emerald-800 px-8 py-3 rounded-2xl text-sm font-black hover:bg-emerald-50 transition-all uppercase tracking-widest flex items-center gap-2">
+                            Print Report
+                        </a>
                         <button type="button" @click="isViewModalOpen = false; openEditModal(viewingProject)" class="bg-emerald-800 text-white px-10 py-3 rounded-2xl text-sm font-black shadow-xl hover:bg-emerald-900 transition-all uppercase tracking-widest flex items-center gap-2">
                             Edit Project
                         </button>

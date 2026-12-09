@@ -48,5 +48,6 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('projects/suggest', [ProjectController::class, 'suggest'])->name('projects.suggest');
     Route::post('projects/{id}/restore', [ProjectController::class, 'restore'])->name('projects.restore');
+    Route::get('projects/{project}/report', [ProjectController::class, 'report'])->name('projects.report');
     Route::resource('projects', ProjectController::class)->except(['create', 'show', 'edit']);
 });

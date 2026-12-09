@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Project;
 use App\Models\School;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -159,6 +160,22 @@ class ProjectController extends Controller
         $project->restore();
 
         return redirect()->route('projects.index')->with('success', 'Project restored from archive.');
+    }
+
+    /**
+     * Printable single-project report, streamed as an A4 PDF.
+     * Archived projects 404 through route-model binding.
+     */
+    public function report(Project $project)
+    {
+        $this->authorizeAccess($project);
+
+        $project->load(['user', 'adoptedCommunity', 'surveys' => fn ($q) => $q->withCount('questions')]);
+        $school = School::where('code', $project->department)->first();
+
+        return Pdf::loadView('projects.report', compact('project', 'school'))
+            ->setPaper('a4')
+            ->stream('project-report-'.$project->id.'.pdf');
     }
 
     /**
