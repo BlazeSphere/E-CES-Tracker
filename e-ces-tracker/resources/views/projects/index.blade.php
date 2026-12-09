@@ -55,6 +55,9 @@
             <div>
                 <p class="text-xs font-black uppercase tracking-widest opacity-60">System Notification</p>
                 <p class="font-bold">{{ session('success') }}</p>
+                @if(session('archived_link'))
+                <a href="{{ route('archive.index') }}" class="text-xs font-black uppercase tracking-widest underline opacity-80 hover:opacity-100">View archive</a>
+                @endif
             </div>
             <button @click="show = false" class="ml-4 opacity-40 hover:opacity-100 transition-opacity">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -82,23 +85,8 @@
             <x-stat-card label="Pending/Planned" :value="$stats['pending']" trend="1" icon="projects" />
         </div>
 
-        <!-- Active / Archived switch -->
-        <div class="inline-flex bg-white border border-emerald-100 rounded-xl p-1 shadow-sm">
-            <a href="{{ route('projects.index') }}"
-               class="px-5 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-colors {{ $archived ? 'text-gray-500 hover:text-emerald-800' : 'bg-emerald-800 text-white' }}">
-                Active
-            </a>
-            <a href="{{ route('projects.index', ['archived' => 1]) }}"
-               class="px-5 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-colors {{ $archived ? 'bg-emerald-800 text-white' : 'text-gray-500 hover:text-emerald-800' }}">
-                Archived
-            </a>
-        </div>
-
         <!-- Filter Bar -->
         <form action="{{ route('projects.index') }}" method="GET" class="bg-white border border-emerald-100 rounded-2xl p-4 shadow-sm flex flex-wrap gap-4 items-center">
-            @if($archived)
-                <input type="hidden" name="archived" value="1">
-            @endif
             <div class="flex-grow max-w-md">
                 <x-project-search :value="$search" />
             </div>
@@ -155,9 +143,6 @@
                             @if(auth()->user()->isSuperAdmin())
                             <x-school-tag :code="$project->department" class="py-1" />
                             @endif
-                            @if($archived)
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-gray-200 text-gray-600">Archived</span>
-                            @endif
                         </div>
                         <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">CES-Project #{{ str_pad($project->id, 3, '0', STR_PAD_LEFT) }}</p>
                     </div>
@@ -198,27 +183,12 @@
                     <button @click.prevent="openViewModal({{ json_encode($project) }})" class="flex-grow bg-gray-50 text-gray-700 py-3 rounded-xl text-[10px] font-black text-center uppercase tracking-widest hover:bg-emerald-50 transition-colors border border-emerald-50">
                         View Details
                     </button>
-                    @if($archived)
-                    <form action="{{ route('projects.restore', $project->id) }}" method="POST" class="flex-grow flex">
-                        @csrf
-                        <button type="submit" class="flex-grow bg-emerald-800 text-white py-3 rounded-xl text-[10px] font-black text-center uppercase tracking-widest hover:bg-emerald-900 transition-all shadow-md">
-                            Restore
-                        </button>
-                    </form>
-                    @else
                     <button @click="openEditModal({{ json_encode($project) }})" class="flex-grow bg-emerald-800 text-white py-3 rounded-xl text-[10px] font-black text-center uppercase tracking-widest hover:bg-emerald-900 transition-all shadow-md">
                         Edit Info
                     </button>
-                    @endif
                 </div>
             </div>
             @empty
-            @if($archived)
-            <div class="col-span-full py-24 text-center">
-                <h3 class="text-lg font-bold text-gray-900">No archived projects</h3>
-                <p class="text-sm text-gray-500 mt-1 max-w-xs mx-auto">Projects you archive show up here and can be restored at any time.</p>
-            </div>
-            @else
             <div class="col-span-full py-24 text-center">
                 <div class="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-6">
                     <img src="{{ asset('images/icons/stat-projects.png') }}" class="w-10 h-10 opacity-30" alt="" onerror="this.onerror=null; this.src='/images/icons/plus-circle.png';">
@@ -229,7 +199,6 @@
                     Register First Project
                 </button>
             </div>
-            @endif
             @endforelse
         </div>
 
@@ -507,15 +476,7 @@
                     <!-- Footer Actions -->
                     <div class="bg-gray-50 p-8 flex justify-end gap-4 border-t border-gray-100">
                         <button type="button" @click="isViewModalOpen = false" class="px-6 py-3 text-sm font-bold text-gray-400 uppercase tracking-widest hover:text-gray-600 transition-colors">Close</button>
-                        @if($archived)
-                        <form :action="'{{ url('projects') }}/' + viewingProject.id + '/restore'" method="POST">
-                            @csrf
-                            <button type="submit" class="bg-emerald-800 text-white px-10 py-3 rounded-2xl text-sm font-black shadow-xl hover:bg-emerald-900 transition-all uppercase tracking-widest">
-                                Restore
-                            </button>
-                        </form>
-                        @else
-                        <form :action="'{{ url('projects') }}/' + viewingProject.id" method="POST" onsubmit="return confirm('Archive this project? You can restore it later from the Archived tab.')" class="mr-auto">
+                        <form :action="'{{ url('projects') }}/' + viewingProject.id" method="POST" onsubmit="return confirm('Archive this project? Its surveys stop taking responses. You can restore it later from the Archive page.')" class="mr-auto">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="px-6 py-3 text-sm font-black text-red-600 uppercase tracking-widest hover:text-red-800 transition-colors">
@@ -528,7 +489,6 @@
                         <button type="button" @click="isViewModalOpen = false; openEditModal(viewingProject)" class="bg-emerald-800 text-white px-10 py-3 rounded-2xl text-sm font-black shadow-xl hover:bg-emerald-900 transition-all uppercase tracking-widest flex items-center gap-2">
                             Edit Project
                         </button>
-                        @endif
                     </div>
                 </div>
             </div>

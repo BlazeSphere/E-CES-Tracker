@@ -20,10 +20,7 @@ class ProjectController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-
-        // ?archived=1 lists archived (soft-deleted) projects instead, with the same filters.
-        $archived = $request->boolean('archived');
-        $query = $archived ? Project::onlyTrashed()->visibleTo($user) : Project::visibleTo($user);
+        $query = Project::visibleTo($user);
 
         // Capture filters from request
         $search = $request->get('search');
@@ -66,7 +63,7 @@ class ProjectController extends Controller
         $editProject = $openProject('edit');
         $openCreate = $request->boolean('create');
 
-        return view('projects.index', compact('projects', 'stats', 'users', 'schools', 'communities', 'categories', 'search', 'status', 'department', 'viewProject', 'editProject', 'openCreate', 'archived'));
+        return view('projects.index', compact('projects', 'stats', 'users', 'schools', 'communities', 'categories', 'search', 'status', 'department', 'viewProject', 'editProject', 'openCreate'));
     }
 
     /**
@@ -160,20 +157,10 @@ class ProjectController extends Controller
         $this->authorizeAccess($project);
         $project->delete();
 
-        return redirect()->route('projects.index')->with('success', 'Project moved to archive.');
-    }
-
-    /**
-     * Restore a soft-deleted project.
-     */
-    public function restore($id)
-    {
-        $project = Project::withTrashed()->findOrFail($id);
-        $this->authorizeAccess($project);
-
-        $project->restore();
-
-        return redirect()->route('projects.index')->with('success', 'Project restored from archive.');
+        // Restoring happens on the Archive page (ArchiveController).
+        return redirect()->route('projects.index')
+            ->with('success', 'Project archived.')
+            ->with('archived_link', true);
     }
 
     /**

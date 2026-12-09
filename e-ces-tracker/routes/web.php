@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
@@ -56,7 +57,10 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('surveys', SurveyController::class);
 
     Route::get('projects/suggest', [ProjectController::class, 'suggest'])->name('projects.suggest');
-    Route::post('projects/{id}/restore', [ProjectController::class, 'restore'])->name('projects.restore');
     Route::get('projects/{project}/report', [ProjectController::class, 'report'])->name('projects.report');
     Route::resource('projects', ProjectController::class)->except(['create', 'show', 'edit']);
+
+    // Archived projects: both roles, scoped by department in the controller.
+    Route::get('archive', [ArchiveController::class, 'index'])->name('archive.index');
+    Route::post('archive/projects/{id}/restore', [ArchiveController::class, 'restore'])->whereNumber('id')->name('archive.projects.restore');
 });

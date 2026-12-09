@@ -1,0 +1,105 @@
+<x-layouts.dashboard>
+    <div class="max-w-7xl mx-auto p-6 space-y-8">
+        <!-- Header -->
+        <div>
+            <h1 class="text-4xl font-bold text-black font-inter tracking-tight">Archive</h1>
+            <p class="text-emerald-900 font-semibold text-base font-inter">Archived projects. Restore one to make it active again.</p>
+        </div>
+
+        @if(session('success'))
+            <div class="bg-[#1b8c00] text-white px-6 py-4 rounded-xl shadow-lg font-bold flex flex-wrap items-center justify-between gap-4">
+                <span>{{ session('success') }}</span>
+                @if(session('restored_id'))
+                    <a href="{{ route('projects.index', ['view' => session('restored_id')]) }}" class="text-xs font-black uppercase tracking-widest underline opacity-90 hover:opacity-100">Open project</a>
+                @endif
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl font-semibold text-sm">
+                @foreach($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
+
+        <!-- Filters -->
+        <form action="{{ route('archive.index') }}" method="GET" class="bg-white border border-emerald-100 rounded-2xl p-4 shadow-sm flex flex-wrap gap-4 items-center">
+            <input type="search" name="search" value="{{ $search }}" placeholder="Search archived projects..."
+                   class="flex-grow max-w-md bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:ring-emerald-500 focus:border-emerald-500">
+
+            @if(auth()->user()->isSuperAdmin())
+                <select name="department" onchange="this.form.submit()" class="bg-gray-50 border-emerald-50 rounded-xl px-4 py-2.5 text-sm font-bold text-gray-700 focus:ring-emerald-500 focus:border-emerald-500 border-2">
+                    <option value="">All Schools</option>
+                    @foreach($schools as $school)
+                        <option value="{{ $school->code }}" @selected($department === $school->code)>{{ $school->code }}</option>
+                    @endforeach
+                </select>
+            @endif
+
+            <select name="category" onchange="this.form.submit()" class="bg-gray-50 border-emerald-50 rounded-xl px-4 py-2.5 text-sm font-bold text-gray-700 focus:ring-emerald-500 focus:border-emerald-500 border-2">
+                <option value="">All Categories</option>
+                @foreach($categories as $cat)
+                    <option value="{{ $cat->name }}" @selected($category === $cat->name)>{{ $cat->name }}</option>
+                @endforeach
+            </select>
+
+            <button type="submit" class="bg-emerald-800 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-emerald-900 transition-colors shadow-sm">Search</button>
+        </form>
+
+        <!-- Table -->
+        <div class="bg-white border border-emerald-100 rounded-2xl shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left font-inter">
+                    <thead class="bg-white border-b border-gray-100">
+                        <tr>
+                            <th class="px-6 py-4 font-bold text-[10px] text-gray-400 uppercase tracking-widest">Project</th>
+                            <th class="px-6 py-4 font-bold text-[10px] text-gray-400 uppercase tracking-widest">School</th>
+                            <th class="px-6 py-4 font-bold text-[10px] text-gray-400 uppercase tracking-widest">Category</th>
+                            <th class="px-6 py-4 font-bold text-[10px] text-gray-400 uppercase tracking-widest">Person in Charge</th>
+                            <th class="px-6 py-4 font-bold text-[10px] text-gray-400 uppercase tracking-widest">Surveys / Responses</th>
+                            <th class="px-6 py-4 font-bold text-[10px] text-gray-400 uppercase tracking-widest">Archived On</th>
+                            <th class="px-6 py-4 font-bold text-[10px] text-gray-400 uppercase tracking-widest text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        @forelse($projects as $project)
+                            <tr class="hover:bg-emerald-50/30 transition-colors">
+                                <td class="px-6 py-5">
+                                    <p class="text-sm font-bold text-gray-900">{{ $project->project_name }}</p>
+                                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-0.5">CES-Project #{{ str_pad($project->id, 3, '0', STR_PAD_LEFT) }}</p>
+                                </td>
+                                <td class="px-6 py-5"><x-school-tag :code="$project->department" /></td>
+                                <td class="px-6 py-5 text-sm text-gray-700">{{ $project->category ?? '—' }}</td>
+                                <td class="px-6 py-5 text-sm text-gray-700">{{ $project->user->name ?? 'Unassigned' }}</td>
+                                <td class="px-6 py-5 text-sm text-gray-700">{{ $project->surveys_count }} / {{ (int) $project->surveys_sum_respondents_count }}</td>
+                                <td class="px-6 py-5 text-sm text-gray-700 whitespace-nowrap">{{ $project->deleted_at->format('M d, Y') }}</td>
+                                <td class="px-6 py-5">
+                                    <div class="flex justify-end items-center gap-3">
+                                        <form action="{{ route('archive.projects.restore', $project->id) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="bg-emerald-800 text-white px-4 py-2 rounded-lg text-xs font-black uppercase tracking-widest hover:bg-emerald-900 transition-colors shadow-sm">
+                                                Restore
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="px-6 py-20 text-center">
+                                    <h3 class="text-lg font-bold text-gray-900">Nothing archived</h3>
+                                    <p class="text-sm text-gray-500 mt-1">Projects you archive show up here.</p>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if($projects->hasPages())
+            <div>{{ $projects->links() }}</div>
+        @endif
+    </div>
+</x-layouts.dashboard>

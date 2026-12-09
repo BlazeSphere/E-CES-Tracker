@@ -14,6 +14,9 @@
             <x-sidebar-link href="{{ route('projects.index') }}" :active="request()->routeIs('projects.*')" icon="briefcase">
                 Institutional Projects
             </x-sidebar-link>
+            <x-sidebar-link href="{{ route('archive.index') }}" :active="request()->routeIs('archive.*')" icon="archive">
+                Archive
+            </x-sidebar-link>
             <x-sidebar-link href="{{ route('audit-logs.index') }}" :active="request()->routeIs('audit-logs.index')" icon="clock">
                 Audit Trails
             </x-sidebar-link>
@@ -34,6 +37,9 @@
             </x-sidebar-link>
             <x-sidebar-link href="{{ route('projects.index') }}" :active="request()->routeIs('projects.*')" icon="briefcase">
                 Projects
+            </x-sidebar-link>
+            <x-sidebar-link href="{{ route('archive.index') }}" :active="request()->routeIs('archive.*')" icon="archive">
+                Archive
             </x-sidebar-link>
             <x-sidebar-link href="{{ route('reports.index') }}" :active="request()->routeIs('reports.index')" icon="chart-bar">
                 Reports
