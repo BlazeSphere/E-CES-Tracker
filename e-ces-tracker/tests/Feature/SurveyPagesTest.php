@@ -120,4 +120,43 @@ class SurveyPagesTest extends TestCase
             ->assertSee('title="View"', false)
             ->assertDontSee('View Results');
     }
+
+    private function storePayload(Project $project): array
+    {
+        return [
+            'project_id' => $project->id,
+            'title' => 'Feedback',
+            'description' => null,
+            'status' => 'draft',
+            'questions' => [['question_text' => 'How was it?', 'type' => 'scale', 'is_required' => '1']],
+        ];
+    }
+
+    public function test_survey_created_by_super_admin_takes_the_projects_department(): void
+    {
+        $project = Project::factory()->create(['department' => 'SIT']);
+
+        $this->actingAs(User::factory()->superAdmin()->create())
+            ->post(route('surveys.store'), $this->storePayload($project))
+            ->assertRedirect(route('surveys.index'));
+
+        $survey = Survey::sole();
+        $this->assertSame('SIT', $survey->department);
+
+        // ...so the SIT admin can see it.
+        $this->actingAs(User::factory()->admin('SIT')->create())
+            ->get(route('surveys.show', $survey))
+            ->assertOk();
+    }
+
+    public function test_admin_cannot_attach_a_survey_to_another_departments_project(): void
+    {
+        $project = Project::factory()->create(['department' => 'SE']);
+
+        $this->actingAs(User::factory()->admin('SIT')->create())
+            ->post(route('surveys.store'), $this->storePayload($project))
+            ->assertNotFound();
+
+        $this->assertSame(0, Survey::count());
+    }
 }

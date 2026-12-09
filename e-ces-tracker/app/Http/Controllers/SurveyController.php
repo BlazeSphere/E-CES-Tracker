@@ -56,14 +56,19 @@ class SurveyController extends Controller
             'questions.*.choices.*' => 'nullable|string|max:255',
         ]);
 
+        // Admins may only attach surveys to their own department's projects.
+        // The survey inherits the project's department, so it is visible to that
+        // department even when a Super Admin (who has no department) created it.
+        $project = Project::visibleTo(Auth::user())->findOrFail($validated['project_id']);
+
         try {
-            DB::transaction(function () use ($validated) {
+            DB::transaction(function () use ($validated, $project) {
                 $survey = Survey::create([
-                    'project_id' => $validated['project_id'],
+                    'project_id' => $project->id,
                     'title' => $validated['title'],
                     'description' => $validated['description'],
                     'status' => $validated['status'],
-                    'department' => auth()->user()->department,
+                    'department' => $project->department,
                     'created_by' => auth()->id(),
                     'form_data' => json_encode([]),
                 ]);

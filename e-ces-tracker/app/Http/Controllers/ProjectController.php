@@ -79,6 +79,7 @@ class ProjectController extends Controller
             'name' => $p->project_name,
             'status' => $p->status,
             'department' => $p->department,
+            'department_color' => School::colorFor($p->department),
             'category' => $p->category,
             'person' => $p->user?->name,
             'community' => $p->adoptedCommunity?->name,

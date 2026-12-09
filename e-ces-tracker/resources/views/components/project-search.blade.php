@@ -105,7 +105,10 @@
                                   :class="statusClass(item.status)" x-text="item.status"></span>
                         </div>
                         <div class="flex items-center gap-2 text-[11px] text-gray-500 truncate">
-                            <span class="font-bold text-emerald-800" x-text="item.department"></span>
+                            <span class="inline-flex items-center gap-1 font-bold text-gray-700">
+                                <span class="w-2 h-2 rounded-full" :style="{ backgroundColor: item.department_color }"></span>
+                                <span x-text="item.department"></span>
+                            </span>
                             <template x-if="item.category"><span>· <span x-html="highlight(item.category)"></span></span></template>
                             <template x-if="item.person"><span>· <span x-html="highlight(item.person)"></span></span></template>
                             <template x-if="item.community"><span>· <span x-html="highlight(item.community)"></span></span></template>

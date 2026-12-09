@@ -16,6 +16,10 @@
             end_date: ''
         },
         viewingProject: {},
+        schoolColors: @js(\App\Models\School::COLORS),
+        schoolColor(code) {
+            return this.schoolColors[code] ?? @js(\App\Models\School::FALLBACK_COLOR);
+        },
         openEditModal(project) {
             this.editingProject = {
                 id: project.id,
@@ -107,9 +111,11 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             @forelse($projects as $project)
             <div class="bg-gray-50 border border-emerald-100 rounded-3xl overflow-hidden flex flex-col hover:shadow-xl transition-all group hover:-translate-y-1">
+                <!-- School color banner -->
+                <div class="h-10 flex-shrink-0" style="background-color: {{ \App\Models\School::colorFor($project->department) }}"></div>
                 <!-- Card Header -->
                 <div class="p-6 pb-4">
-                    <div class="flex justify-between items-start mb-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                         <div class="flex gap-2">
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest
                                 @switch($project->status)
@@ -128,12 +134,10 @@
                                 {{ $project->status }}
                             </span>
                             @if(auth()->user()->isSuperAdmin())
-                            <span class="inline-flex px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-gray-200 text-gray-600 border border-gray-300">
-                                {{ $project->department }}
-                            </span>
+                            <x-school-tag :code="$project->department" class="py-1" />
                             @endif
                         </div>
-                        <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest">CES-Project #{{ str_pad($project->id, 3, '0', STR_PAD_LEFT) }}</p>
+                        <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">CES-Project #{{ str_pad($project->id, 3, '0', STR_PAD_LEFT) }}</p>
                     </div>
                     <h3 class="text-xl font-bold text-gray-900 group-hover:text-emerald-800 transition-colors tracking-tight line-clamp-2 h-14">{{ $project->project_name }}</h3>
                 </div>
@@ -388,11 +392,18 @@
 
                 <div x-show="isViewModalOpen" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
                     
-                    <!-- Header -->
-                    <div class="bg-emerald-800 p-8 text-white flex justify-between items-start">
+                    <!-- Header: school color banner, then title on white (keeps text readable on light colors) -->
+                    <div class="h-24" :style="{ backgroundColor: schoolColor(viewingProject.department) }"></div>
+                    <div class="px-8 pt-6 pb-2 flex justify-between items-start gap-4">
                         <div>
-                            <h3 class="text-3xl font-bold font-inter tracking-tight" x-text="viewingProject.project_name"></h3>
-                            <p class="text-emerald-100 text-sm font-semibold mt-2">CES-Project #<span x-text="String(viewingProject.id).padStart(3, '0')"></span></p>
+                            <h3 class="text-3xl font-bold font-inter tracking-tight text-gray-900" x-text="viewingProject.project_name"></h3>
+                            <div class="flex items-center gap-3 mt-2">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-white text-gray-700 border border-gray-200" x-show="viewingProject.department">
+                                    <span class="w-2 h-2 rounded-full" :style="{ backgroundColor: schoolColor(viewingProject.department) }"></span>
+                                    <span x-text="viewingProject.department"></span>
+                                </span>
+                                <p class="text-gray-500 text-sm font-semibold">CES-Project #<span x-text="String(viewingProject.id).padStart(3, '0')"></span></p>
+                            </div>
                         </div>
                     </div>
                     

@@ -60,6 +60,11 @@ class ReportController extends Controller
 
         $distributionData = $this->applyFilters($distributionQuery, $request)->groupBy('label')->get();
 
+        // Schools always keep their own color; categories use the chart's default palette.
+        if ($isSuperAdmin) {
+            $distributionData->each(fn ($row) => $row->color = School::colorFor($row->label));
+        }
+
         // Bar Chart: Monthly counts for current year.
         // Grouped in PHP so the query stays database-agnostic (MySQL/Postgres/SQLite).
         $monthlyData = $this->applyFilters(Project::select('created_at')->whereYear('created_at', date('Y')), $request)

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Project;
+use App\Models\School;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -87,5 +88,21 @@ class ReportsAccessTest extends TestCase
         $this->actingAs(User::factory()->admin('SIT')->create())
             ->get(route('dashboard'))
             ->assertSee(route('reports.index'));
+    }
+
+    public function test_school_chart_uses_each_schools_own_color(): void
+    {
+        Project::factory()->create(['department' => 'NEW']);
+
+        $this->actingAs(User::factory()->superAdmin()->create())
+            ->get(route('reports.index'))
+            ->assertOk()
+            ->assertViewHas('distributionData', function ($rows) {
+                $colors = $rows->pluck('color', 'label');
+
+                return $colors['SIT'] === '#fb0a74'
+                    && $colors['SE'] === '#2563eb'
+                    && $colors['NEW'] === School::FALLBACK_COLOR;
+            });
     }
 }
