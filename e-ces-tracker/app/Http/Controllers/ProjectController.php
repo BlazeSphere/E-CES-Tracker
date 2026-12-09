@@ -20,7 +20,10 @@ class ProjectController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $query = Project::visibleTo($user);
+
+        // ?archived=1 lists archived (soft-deleted) projects instead, with the same filters.
+        $archived = $request->boolean('archived');
+        $query = $archived ? Project::onlyTrashed()->visibleTo($user) : Project::visibleTo($user);
 
         // Capture filters from request
         $search = $request->get('search');
@@ -63,7 +66,7 @@ class ProjectController extends Controller
         $editProject = $openProject('edit');
         $openCreate = $request->boolean('create');
 
-        return view('projects.index', compact('projects', 'stats', 'users', 'schools', 'communities', 'categories', 'search', 'status', 'department', 'viewProject', 'editProject', 'openCreate'));
+        return view('projects.index', compact('projects', 'stats', 'users', 'schools', 'communities', 'categories', 'search', 'status', 'department', 'viewProject', 'editProject', 'openCreate', 'archived'));
     }
 
     /**
