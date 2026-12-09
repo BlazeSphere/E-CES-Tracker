@@ -75,4 +75,28 @@ class ProjectSearchTest extends TestCase
             ->assertSee('Waste Segregation Seminar')
             ->assertDontSee('Relief Goods Distribution');
     }
+
+    public function test_status_and_school_filters_narrow_the_list(): void
+    {
+        Project::factory()->create(['project_name' => 'SIT Planned Drive', 'department' => 'SIT', 'status' => Project::STATUS_PLANNED]);
+        Project::factory()->create(['project_name' => 'SIT Finished Drive', 'department' => 'SIT', 'status' => Project::STATUS_COMPLETED]);
+        Project::factory()->create(['project_name' => 'SE Planned Drive', 'department' => 'SE', 'status' => Project::STATUS_PLANNED]);
+
+        $this->actingAs(User::factory()->superAdmin()->create())
+            ->get(route('projects.index', ['status' => Project::STATUS_PLANNED, 'department' => 'SIT']))
+            ->assertOk()
+            ->assertSee('SIT Planned Drive')
+            ->assertDontSee('SIT Finished Drive')
+            ->assertDontSee('SE Planned Drive');
+    }
+
+    public function test_both_filter_dropdowns_apply_as_soon_as_they_change(): void
+    {
+        $html = $this->actingAs(User::factory()->superAdmin()->create())
+            ->get(route('projects.index'))
+            ->getContent();
+
+        $this->assertMatchesRegularExpression('/<select name="status" onchange="this.form.submit\(\)"/', $html);
+        $this->assertMatchesRegularExpression('/<select name="department" onchange="this.form.submit\(\)"/', $html);
+    }
 }

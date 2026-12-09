@@ -53,7 +53,17 @@ class ProjectController extends Controller
         $communities = AdoptedCommunity::all();
         $categories = Category::orderBy('name')->get();
 
-        return view('projects.index', compact('projects', 'stats', 'users', 'schools', 'communities', 'categories', 'search', 'status', 'department'));
+        // Deep links from the dashboards: ?view={id} opens the details pop-up, ?edit={id}
+        // the edit pop-up, ?create=1 the new-project pop-up. Works even when the project
+        // isn't on the current page; ids outside the user's department are ignored.
+        $openProject = fn (string $key) => $request->filled($key)
+            ? Project::visibleTo($user)->with(['user', 'adoptedCommunity'])->find($request->integer($key))
+            : null;
+        $viewProject = $openProject('view');
+        $editProject = $openProject('edit');
+        $openCreate = $request->boolean('create');
+
+        return view('projects.index', compact('projects', 'stats', 'users', 'schools', 'communities', 'categories', 'search', 'status', 'department', 'viewProject', 'editProject', 'openCreate'));
     }
 
     /**

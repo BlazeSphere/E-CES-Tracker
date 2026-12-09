@@ -7,14 +7,14 @@
                 <p class="text-emerald-900 font-semibold text-lg font-inter">Overview and Monitoring</p>
             </div>
             <div class="flex gap-4 mb-2">
-                <button class="bg-white border border-gray-200 px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 shadow-sm hover:bg-gray-50 transition-colors">
+                <a href="{{ route('projects.index') }}" class="bg-white border border-gray-200 px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 shadow-sm hover:bg-gray-50 transition-colors">
                     <img onerror="this.onerror=null; this.src='{{ asset('images/icons/plus-circle.png') }}';" src="{{ asset('images/icons/audit.png') }}" class="w-4 h-4 opacity-70" alt="">
-                    Filter View
-                </button>
-                <button class="bg-emerald-800 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 shadow-sm hover:bg-emerald-900 transition-colors">
+                    Filter Projects
+                </a>
+                <a href="{{ route('projects.index', ['create' => 1]) }}" class="bg-emerald-800 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 shadow-sm hover:bg-emerald-900 transition-colors">
                     <img onerror="this.onerror=null; this.src='{{ asset('images/icons/plus-circle.png') }}';" src="{{ asset('images/icons/plus-circle.png') }}" class="w-4 h-4 brightness-0 invert" alt="">
                     New Project
-                </button>
+                </a>
             </div>
         </div>
 
@@ -38,14 +38,14 @@
                 </div>
                 <div class="flex-grow overflow-y-auto divide-y divide-gray-100">
                     @forelse($activeProjectsList as $project)
-                    <div class="p-4 hover:bg-emerald-50 transition-colors cursor-pointer group">
+                    <a href="{{ route('projects.index', ['view' => $project->id]) }}" class="block p-4 hover:bg-emerald-50 transition-colors group">
                         <div class="flex justify-between items-start mb-1">
                             <span class="text-[8px] text-gray-400 font-medium">{{ $project->created_at->format('l, M d, Y') }}</span>
                             <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[8px] font-bold rounded-full">{{ $project->status }}</span>
                         </div>
                         <h4 class="text-sm font-bold text-gray-900 group-hover:text-emerald-700 transition-colors">{{ $project->project_name }}</h4>
                         <p class="text-[10px] text-gray-500">{{ $project->location ?? 'Pachoca, Calapan City' }}</p>
-                    </div>
+                    </a>
                     @empty
                     <div class="p-8 text-center">
                         <p class="text-sm text-gray-400 italic">No active projects found</p>
@@ -53,10 +53,10 @@
                     @endforelse
                 </div>
                 <div class="p-4 bg-gray-50 border-t border-gray-100">
-                    <button class="w-full bg-emerald-900 text-white py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-2 hover:bg-black transition-colors">
+                    <a href="{{ route('projects.index') }}" class="w-full bg-emerald-900 text-white py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-2 hover:bg-black transition-colors">
                         View All Projects
-                        <img onerror="this.onerror=null; this.src='{{ asset('images/icons/plus-circle.png') }}';" src="{{ asset('images/icons/chevron-right.png') }}" class="w-4 h-4 brightness-0 invert opacity-70" alt="">
-                    </button>
+                        <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    </a>
                 </div>
             </div>
 
@@ -71,11 +71,11 @@
                                 <span class="text-[10px] text-gray-400 font-medium">Proposed on {{ $latestProject->created_at->format('M d, Y') }}</span>
                             </div>
                             <div class="flex gap-2">
-                                <button class="bg-white border border-gray-200 px-4 py-2 rounded text-[10px] font-bold shadow-sm hover:bg-gray-50 transition-colors uppercase">Details</button>
-                                <button class="bg-emerald-900 text-white px-4 py-2 rounded text-[10px] font-bold shadow-sm flex items-center gap-2 hover:bg-emerald-950 transition-colors uppercase">
+                                <a href="{{ route('projects.index', ['view' => $latestProject->id]) }}" class="bg-white border border-gray-200 px-4 py-2 rounded text-[10px] font-bold shadow-sm hover:bg-gray-50 transition-colors uppercase">Details</a>
+                                <a href="{{ route('projects.index', ['edit' => $latestProject->id]) }}" class="bg-emerald-900 text-white px-4 py-2 rounded text-[10px] font-bold shadow-sm flex items-center gap-2 hover:bg-emerald-950 transition-colors uppercase">
                                     <img onerror="this.onerror=null; this.src='{{ asset('images/icons/plus-circle.png') }}';" src="{{ asset('images/icons/audit.png') }}" class="w-3 h-3 brightness-0 invert opacity-70" alt="">
                                     Update Status
-                                </button>
+                                </a>
                             </div>
                         </div>
 
@@ -119,12 +119,13 @@
             <div class="bg-white border-2 border-emerald-700 rounded-2xl p-8 shadow-md flex flex-col gap-3 group hover:border-emerald-500 transition-all">
                 <h4 class="text-xl font-bold text-gray-900 tracking-tight">Create Survey</h4>
                 <p class="text-sm text-gray-500 leading-relaxed mb-6 font-inter">Deploy a new survey to gather community feedback for this project</p>
-                <button class="bg-emerald-800 text-emerald-100 text-[10px] font-black py-3 rounded-xl w-40 tracking-widest hover:bg-emerald-900 transition-colors uppercase shadow-sm">LAUNCH BUILDER</button>
+                <a href="{{ route('surveys.create') }}" class="bg-emerald-800 text-emerald-100 text-[10px] font-black py-3 rounded-xl w-40 text-center tracking-widest hover:bg-emerald-900 transition-colors uppercase shadow-sm">LAUNCH BUILDER</a>
             </div>
             <div class="bg-white border-2 border-emerald-700 rounded-2xl p-8 shadow-md flex flex-col gap-3 group hover:border-emerald-500 transition-all">
                 <h4 class="text-xl font-bold text-gray-900 tracking-tight">Log Daily Attendance</h4>
                 <p class="text-sm text-gray-500 leading-relaxed mb-6 font-inter">Quickly check-in volunteers and field staff for today’s session.</p>
-                <button class="bg-emerald-800 text-emerald-100 text-[10px] font-black py-3 rounded-xl w-40 tracking-widest hover:bg-emerald-900 transition-colors uppercase shadow-sm">OPEN CHECK-IN</button>
+                {{-- Attendance tracking isn't built yet. --}}
+                <button type="button" disabled title="Attendance tracking is not available yet" class="bg-gray-200 text-gray-500 text-[10px] font-black py-3 rounded-xl w-40 tracking-widest uppercase cursor-not-allowed">COMING SOON</button>
             </div>
         </div>
 
@@ -136,7 +137,7 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 @forelse($recentSurveys as $survey)
-                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-8 flex flex-col relative overflow-hidden group hover:shadow-lg transition-all">
+                <a href="{{ route('surveys.show', $survey) }}" class="bg-emerald-50 border border-emerald-200 rounded-xl p-8 flex flex-col relative overflow-hidden group hover:shadow-lg transition-all">
                     <div class="flex justify-between items-start mb-6">
                         <h5 class="text-sm font-bold text-gray-900 w-2/3 leading-snug">{{ $survey->title }}</h5>
                         <div class="bg-white rounded-lg px-3 py-1.5 flex items-center gap-2 shadow-sm border border-emerald-100">
@@ -154,7 +155,7 @@
                         </div>
                         <p class="text-[10px] font-bold text-emerald-700 mt-3 uppercase tracking-widest">Satisfaction Level</p>
                     </div>
-                </div>
+                </a>
                 @empty
                 <div class="md:col-span-3 py-16 text-center bg-gray-50 rounded-2xl border-2 border-dashed border-emerald-200">
                     <p class="text-gray-400 font-medium font-inter italic">No recent survey data available for your department</p>

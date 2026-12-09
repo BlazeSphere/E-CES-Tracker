@@ -13,16 +13,19 @@ class School extends Model
     /** @use HasFactory<SchoolFactory> */
     use HasFactory;
 
-    /** Official school colors, keyed by school code. Used wherever schools are color-coded. */
+    /**
+     * School colors, keyed by school code, softened to pastels so banners and charts
+     * aren't harsh. Each stays recognizably its school's hue (SIT pink from #fb0a74, etc.).
+     */
     public const COLORS = [
-        'SIT' => '#fb0a74',   // Pink
-        'SE' => '#2563eb',    // Blue
-        'SBHTM' => '#facc15', // Yellow
-        'SAFA' => '#7f1d1d',  // Dark maroon
-        'SAS' => '#dc2626',   // Red
-        'SCJE' => '#1e3a8a',  // Navy blue
-        'SOA' => '#f4511e',   // Reddish orange
-        'SOE' => '#16a34a',   // Green
+        'SIT' => '#f9a8d4',   // Pink
+        'SE' => '#93c5fd',    // Blue
+        'SBHTM' => '#fde68a', // Yellow
+        'SAFA' => '#c99393',  // Maroon (muted, darker than SAS)
+        'SAS' => '#fca5a5',   // Red
+        'SCJE' => '#a5b4fc',  // Navy blue (periwinkle, distinct from SE)
+        'SOA' => '#fdba8c',   // Reddish orange
+        'SOE' => '#86efac',   // Green
     ];
 
     /** Neutral gray for a school added in Settings that has no assigned color yet. */

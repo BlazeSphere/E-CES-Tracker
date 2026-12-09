@@ -1,6 +1,6 @@
 <x-layouts.dashboard>
     <div x-data="{ 
-        showAddUserModal: {{ $errors->any() && !old('edit_user_id') ? 'true' : 'false' }}, 
+        showAddUserModal: {{ ($errors->any() && !old('edit_user_id')) || request()->boolean('create') ? 'true' : 'false' }}, 
         showEditUserModal: {{ $errors->any() && old('edit_user_id') ? 'true' : 'false' }},
         password: '',
         editUser: {

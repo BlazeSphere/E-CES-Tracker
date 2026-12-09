@@ -40,7 +40,11 @@
             this.viewingProject = project;
             this.isViewModalOpen = true;
         }
-    }">
+    }"
+    @if($viewProject) x-init="openViewModal(@js($viewProject))"
+    @elseif($editProject) x-init="openEditModal(@js($editProject))"
+    @elseif($openCreate) x-init="isCreateModalOpen = true"
+    @endif>
         <!-- Success Toast -->
         @if(session('success'))
         <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)"
@@ -85,7 +89,7 @@
             </div>
             
             <div class="flex items-center gap-4">
-                <select name="status" class="bg-gray-50 border-emerald-50 rounded-xl px-4 py-2.5 text-sm font-bold text-gray-700 focus:ring-emerald-500 focus:border-emerald-500 border-2">
+                <select name="status" onchange="this.form.submit()" class="bg-gray-50 border-emerald-50 rounded-xl px-4 py-2.5 text-sm font-bold text-gray-700 focus:ring-emerald-500 focus:border-emerald-500 border-2">
                     <option value="">All Statuses</option>
                     @foreach(\App\Models\Project::STATUSES as $statusOption)
                         <option value="{{ $statusOption }}" @selected($status === $statusOption)>{{ $statusOption }}</option>

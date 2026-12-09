@@ -37,22 +37,22 @@
                         <h3 class="font-bold text-sm">Quick Access Tools</h3>
                     </div>
                     <div class="p-6 space-y-4">
-                        <button class="w-full bg-[#f7f9ec] p-3 rounded-lg shadow-sm flex items-center gap-3 hover:bg-[#eef2d8] transition-colors border border-transparent hover:border-[#15803d]">
+                        <a href="{{ route('users.index', ['create' => 1]) }}" class="w-full bg-[#f7f9ec] p-3 rounded-lg shadow-sm flex items-center gap-3 hover:bg-[#eef2d8] transition-colors border border-transparent hover:border-[#15803d]">
                             <img src="{{ asset('images/icons/plus-circle.png') }}" class="w-6 h-6" alt="" onerror="this.onerror=null; this.src='/images/icons/plus-circle.png';">
                             <span class="font-semibold text-sm">Add System User</span>
-                        </button>
-                        <button class="w-full bg-[#f7f9ec] p-3 rounded-lg shadow-sm flex items-center gap-3 hover:bg-[#eef2d8] transition-colors border border-transparent hover:border-[#15803d]">
+                        </a>
+                        <a href="{{ route('surveys.create') }}" class="w-full bg-[#f7f9ec] p-3 rounded-lg shadow-sm flex items-center gap-3 hover:bg-[#eef2d8] transition-colors border border-transparent hover:border-[#15803d]">
                             <img src="{{ asset('images/icons/plus-circle.png') }}" class="w-6 h-6" alt="" onerror="this.onerror=null; this.src='/images/icons/plus-circle.png';">
                             <span class="font-semibold text-sm">Create New Survey</span>
-                        </button>
-                        <button class="w-full bg-[#f7f9ec] p-3 rounded-lg shadow-sm flex items-center gap-3 hover:bg-[#eef2d8] transition-colors border border-transparent hover:border-[#15803d]">
+                        </a>
+                        <a href="{{ route('audit-logs.index') }}" class="w-full bg-[#f7f9ec] p-3 rounded-lg shadow-sm flex items-center gap-3 hover:bg-[#eef2d8] transition-colors border border-transparent hover:border-[#15803d]">
                             <img src="{{ asset('images/icons/audit.png') }}" class="w-5 h-5 ml-0.5" alt="" onerror="this.onerror=null; this.src='/images/icons/plus-circle.png';">
                             <span class="font-semibold text-sm">Audit Logs</span>
-                        </button>
-                        <button class="w-full bg-[#f7f9ec] p-3 rounded-lg shadow-sm flex items-center gap-3 hover:bg-[#eef2d8] transition-colors border border-transparent hover:border-[#15803d]">
+                        </a>
+                        <a href="{{ route('reports.index') }}" class="w-full bg-[#f7f9ec] p-3 rounded-lg shadow-sm flex items-center gap-3 hover:bg-[#eef2d8] transition-colors border border-transparent hover:border-[#15803d]">
                             <img src="{{ asset('images/icons/reports.png') }}" class="w-6 h-6" alt="" onerror="this.onerror=null; this.src='/images/icons/plus-circle.png';">
                             <span class="font-semibold text-sm">Generate Summary Report</span>
-                        </button>
+                        </a>
                     </div>
                 </div>
 
@@ -137,10 +137,15 @@
                                     </span>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <a href="#" class="text-emerald-900 font-bold text-xs flex items-center gap-2 hover:underline group">
-                                        See Details
-                                        <img src="{{ asset('images/icons/chevron-right.png') }}" class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" alt="" onerror="this.onerror=null; this.src='/images/icons/plus-circle.png';">
-                                    </a>
+                                    <div class="flex items-center gap-4">
+                                        <a href="{{ route('projects.index', ['view' => $project->id]) }}" class="text-emerald-900 font-bold text-xs flex items-center gap-1 whitespace-nowrap hover:underline group">
+                                            See Details
+                                            <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                                        </a>
+                                        <a href="{{ route('projects.report', $project) }}" target="_blank" rel="noopener" title="Print report" aria-label="Print report for {{ $project->project_name }}" class="text-gray-400 hover:text-emerald-800 transition-colors">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

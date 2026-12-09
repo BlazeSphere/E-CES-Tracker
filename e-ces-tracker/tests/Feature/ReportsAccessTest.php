@@ -100,8 +100,8 @@ class ReportsAccessTest extends TestCase
             ->assertViewHas('distributionData', function ($rows) {
                 $colors = $rows->pluck('color', 'label');
 
-                return $colors['SIT'] === '#fb0a74'
-                    && $colors['SE'] === '#2563eb'
+                return $colors['SIT'] === '#f9a8d4'
+                    && $colors['SE'] === '#93c5fd'
                     && $colors['NEW'] === School::FALLBACK_COLOR;
             });
     }
