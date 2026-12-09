@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\School;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -9,6 +10,13 @@ use Tests\TestCase;
 class UserLockoutTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        School::factory()->create(['code' => 'SIT']);
+    }
 
     // Real domain: user validation uses email:rfc,dns.
     private function payload(User $user, array $overrides = []): array
@@ -28,7 +36,7 @@ class UserLockoutTest extends TestCase
         $superAdmin = User::factory()->superAdmin()->create();
 
         $this->actingAs($superAdmin)
-            ->put(route('users.update', $superAdmin), $this->payload($superAdmin, ['role' => User::ROLE_ADMIN]))
+            ->put(route('users.update', $superAdmin), $this->payload($superAdmin, ['role' => User::ROLE_ADMIN, 'department' => 'SIT']))
             ->assertSessionHasErrors('role');
 
         $this->assertTrue($superAdmin->fresh()->isSuperAdmin());
@@ -51,7 +59,7 @@ class UserLockoutTest extends TestCase
         User::factory()->superAdmin()->inactive()->create();
 
         $this->actingAs($superAdmin)
-            ->put(route('users.update', $superAdmin), $this->payload($superAdmin, ['role' => User::ROLE_ADMIN]))
+            ->put(route('users.update', $superAdmin), $this->payload($superAdmin, ['role' => User::ROLE_ADMIN, 'department' => 'SIT']))
             ->assertSessionHasErrors('role');
     }
 
@@ -61,7 +69,7 @@ class UserLockoutTest extends TestCase
         $other = User::factory()->superAdmin()->create();
 
         $this->actingAs($superAdmin)
-            ->put(route('users.update', $other), $this->payload($other, ['role' => User::ROLE_ADMIN, 'department' => null]))
+            ->put(route('users.update', $other), $this->payload($other, ['role' => User::ROLE_ADMIN, 'department' => 'SIT']))
             ->assertSessionHasNoErrors();
 
         $this->assertFalse($other->fresh()->isSuperAdmin());

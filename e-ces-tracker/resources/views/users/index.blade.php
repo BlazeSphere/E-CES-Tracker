@@ -3,6 +3,7 @@
         showAddUserModal: {{ ($errors->any() && !old('edit_user_id')) || request()->boolean('create') ? 'true' : 'false' }}, 
         showEditUserModal: {{ $errors->any() && old('edit_user_id') ? 'true' : 'false' }},
         password: '',
+        newRole: '{{ old('edit_user_id') ? '1' : old('role', '1') }}',
         editUser: {
             id: '{{ old('edit_user_id', '') }}',
             name: '{{ old('name', '') }}',
@@ -125,7 +126,7 @@
                         <div class="grid grid-cols-2 gap-4">
                             <div class="space-y-2">
                                 <label class="text-xs font-bold text-gray-400 uppercase tracking-widest font-inter">Role</label>
-                                <select name="role" required class="block w-full bg-gray-50 border-gray-200 text-gray-900 text-sm rounded-xl px-4 py-3 focus:ring-[#1b8c00] focus:border-[#1b8c00] transition-all">
+                                <select name="role" x-model="newRole" required class="block w-full bg-gray-50 border-gray-200 text-gray-900 text-sm rounded-xl px-4 py-3 focus:ring-[#1b8c00] focus:border-[#1b8c00] transition-all">
                                     <option value="1" {{ old('role') == '1' ? 'selected' : '' }}>Admin</option>
                                     <option value="0" {{ old('role') == '0' ? 'selected' : '' }}>Super Admin</option>
                                 </select>
@@ -133,7 +134,7 @@
                             </div>
                             <div class="space-y-2">
                                 <label class="text-xs font-bold text-gray-400 uppercase tracking-widest font-inter">Department</label>
-                                <select name="department" class="block w-full bg-gray-50 border-gray-200 text-gray-900 text-sm rounded-xl px-4 py-3 focus:ring-[#1b8c00] focus:border-[#1b8c00] transition-all">
+                                <select name="department" :required="newRole == '1'" class="block w-full bg-gray-50 border-gray-200 text-gray-900 text-sm rounded-xl px-4 py-3 focus:ring-[#1b8c00] focus:border-[#1b8c00] transition-all">
                                     <option value="">No Department</option>
                                     @foreach($schools as $school)
                                         <option value="{{ $school->code }}" {{ old('department') == $school->code ? 'selected' : '' }}>
@@ -284,7 +285,7 @@
                             </div>
                             <div class="space-y-2">
                                 <label class="text-xs font-bold text-gray-400 uppercase tracking-widest font-inter">Department</label>
-                                <select name="department" x-model="editUser.department" class="block w-full bg-gray-50 border-gray-200 text-gray-900 text-sm rounded-xl px-4 py-3 focus:ring-[#1b8c00] focus:border-[#1b8c00] transition-all">
+                                <select name="department" x-model="editUser.department" :required="editUser.role == '1'" class="block w-full bg-gray-50 border-gray-200 text-gray-900 text-sm rounded-xl px-4 py-3 focus:ring-[#1b8c00] focus:border-[#1b8c00] transition-all">
                                     <option value="">No Department</option>
                                     @foreach($schools as $school)
                                         <option value="{{ $school->code }}">

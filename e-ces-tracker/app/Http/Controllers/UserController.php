@@ -44,9 +44,9 @@ class UserController extends Controller
             'email' => 'required|email:rfc,dns|unique:users,email',
             'role' => 'required|integer|in:0,1',
             'status' => 'required|string|in:active,inactive',
-            'department' => 'nullable|string|exists:schools,code',
+            'department' => $this->departmentRule(),
             'password' => 'required|string|min:8|confirmed',
-        ]);
+        ], ['department.required_if' => 'An Admin must belong to a department.']);
 
         $user = User::create([
             'name' => $validated['name'],
@@ -84,9 +84,9 @@ class UserController extends Controller
             'email' => "required|email:rfc,dns|unique:users,email,{$user->id}",
             'role' => 'required|integer|in:0,1',
             'status' => 'required|string|in:active,inactive',
-            'department' => 'nullable|string|exists:schools,code',
+            'department' => $this->departmentRule(),
             'password' => 'nullable|string|min:8|confirmed',
-        ]);
+        ], ['department.required_if' => 'An Admin must belong to a department.']);
 
         // Never leave the system without an active Super Admin: nobody could manage users or settings.
         $staysActiveSuperAdmin = (int) $validated['role'] === User::ROLE_SUPER_ADMIN && $validated['status'] === 'active';
@@ -122,5 +122,13 @@ class UserController extends Controller
         ]);
 
         return redirect()->route('users.index')->with('success', 'User updated successfully!');
+    }
+
+    /**
+     * Admins are scoped to their department, so they must have one. Super Admins may have none.
+     */
+    private function departmentRule(): array
+    {
+        return ['nullable', 'required_if:role,'.User::ROLE_ADMIN, 'string', 'exists:schools,code'];
     }
 }

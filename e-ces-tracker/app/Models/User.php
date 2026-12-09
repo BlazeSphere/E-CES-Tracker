@@ -44,7 +44,8 @@ class User extends Authenticatable
      */
     public function canAccessDepartment(?string $department): bool
     {
-        return $this->isSuperAdmin() || $department === $this->department;
+        // A scoped user with no department gets nothing, not the rows that also have no department.
+        return $this->isSuperAdmin() || ($this->department !== null && $department === $this->department);
     }
 
     /**
