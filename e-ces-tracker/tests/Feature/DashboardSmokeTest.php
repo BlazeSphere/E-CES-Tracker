@@ -160,7 +160,7 @@ class DashboardSmokeTest extends TestCase
     {
         $this->actingAs(User::factory()->admin('SIT')->create())->get('/dashboard')
             ->assertOk()
-            ->assertSee('title="Attendance Tracking (coming soon)"', false)
+            ->assertSee('title="Attendance (coming soon)"', false)
             ->assertSee('aria-disabled="true"', false)
             ->assertDontSee('href="#" title="Attendance Tracking"', false);
     }

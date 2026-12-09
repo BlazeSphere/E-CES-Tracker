@@ -49,7 +49,7 @@
                 Reports
             </x-sidebar-link>
             <x-sidebar-link icon="user-group" soon>
-                Attendance Tracking
+                Attendance
             </x-sidebar-link>
         @endif
     </nav>
