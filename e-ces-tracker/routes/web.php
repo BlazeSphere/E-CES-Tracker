@@ -41,6 +41,8 @@ Route::middleware(['auth', 'role:0'])->group(function () {
     Route::delete('/settings/category/{category}', [SettingsController::class, 'destroyCategory'])->name('settings.category.destroy');
 
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+
+    Route::delete('archive/projects/{id}', [ArchiveController::class, 'destroy'])->whereNumber('id')->name('archive.projects.destroy');
 });
 
 Route::middleware(['auth'])->group(function () {

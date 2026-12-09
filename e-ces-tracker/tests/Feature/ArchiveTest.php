@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Project;
+use App\Models\Survey;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -134,6 +135,85 @@ class ArchiveTest extends TestCase
         $project = Project::factory()->create(['department' => 'SIT']);
 
         $this->actingAs($admin)->post(route('archive.projects.restore', $project->id))->assertNotFound();
+    }
+
+    // --- Permanent delete -----------------------------------------------------
+
+    /** An archived project with one survey, one question, one response and one answer. */
+    private function archivedWithResponses(): array
+    {
+        $project = Project::factory()->create(['department' => 'SIT', 'project_name' => 'Coastal Clean-up']);
+        $survey = Survey::create(['project_id' => $project->id, 'title' => 'Feedback', 'department' => 'SIT', 'status' => 'active', 'form_data' => '[]', 'created_by' => User::factory()->admin('SIT')->create()->id]);
+        $question = $survey->questions()->create(['question_text' => 'Rate it', 'type' => 'scale', 'is_required' => true]);
+        $response = $survey->responses()->create(['respondent_name' => null]);
+        $response->answers()->create(['survey_question_id' => $question->id, 'value' => '5']);
+        $survey->recalculateStats();
+        $project->delete();
+
+        return [$project, $survey, $question, $response];
+    }
+
+    public function test_super_admin_can_permanently_delete_an_archived_project(): void
+    {
+        $superAdmin = User::factory()->superAdmin()->create();
+        [$project, $survey, $question, $response] = $this->archivedWithResponses();
+
+        $this->actingAs($superAdmin)
+            ->delete(route('archive.projects.destroy', $project->id), ['confirm_name' => 'Coastal Clean-up'])
+            ->assertRedirect(route('archive.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseMissing('projects', ['id' => $project->id]);
+        $this->assertDatabaseMissing('surveys', ['id' => $survey->id]);
+        $this->assertDatabaseMissing('survey_questions', ['id' => $question->id]);
+        $this->assertDatabaseMissing('survey_responses', ['id' => $response->id]);
+        $this->assertDatabaseCount('survey_answers', 0);
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $superAdmin->id,
+            'action' => 'Project Deleted',
+            'description' => "Permanently deleted project #{$project->id}: Coastal Clean-up (1 survey, 1 response)",
+        ]);
+    }
+
+    public function test_permanent_delete_needs_the_exact_project_name(): void
+    {
+        $superAdmin = User::factory()->superAdmin()->create();
+        [$project] = $this->archivedWithResponses();
+
+        foreach ([[], ['confirm_name' => 'coastal clean-up'], ['confirm_name' => 'Coastal']] as $payload) {
+            $this->actingAs($superAdmin)
+                ->delete(route('archive.projects.destroy', $project->id), $payload)
+                ->assertSessionHasErrors('confirm_name');
+        }
+
+        $this->assertSoftDeleted($project);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'Project Deleted']);
+    }
+
+    public function test_admin_cannot_permanently_delete(): void
+    {
+        $admin = User::factory()->admin('SIT')->create();
+        [$project] = $this->archivedWithResponses();
+
+        $this->actingAs($admin)
+            ->delete(route('archive.projects.destroy', $project->id), ['confirm_name' => 'Coastal Clean-up'])
+            ->assertForbidden();
+
+        $this->assertSoftDeleted($project);
+
+        $this->actingAs($admin)->get(route('archive.index'))->assertDontSee('Delete permanently');
+    }
+
+    public function test_active_project_cannot_be_permanently_deleted(): void
+    {
+        $superAdmin = User::factory()->superAdmin()->create();
+        $project = Project::factory()->create(['project_name' => 'Still Running']);
+
+        $this->actingAs($superAdmin)
+            ->delete(route('archive.projects.destroy', $project->id), ['confirm_name' => 'Still Running'])
+            ->assertNotFound();
+
+        $this->assertNotSoftDeleted($project);
     }
 
     public function test_sidebar_links_to_the_archive_for_both_roles(): void

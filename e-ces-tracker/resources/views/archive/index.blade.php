@@ -1,5 +1,6 @@
 <x-layouts.dashboard>
-    <div class="max-w-7xl mx-auto p-6 space-y-8">
+    <div class="max-w-7xl mx-auto p-6 space-y-8"
+         x-data="{ deleting: null, typed: '', askDelete(project) { this.deleting = project; this.typed = ''; } }">
         <!-- Header -->
         <div>
             <h1 class="text-4xl font-bold text-black font-inter tracking-tight">Archive</h1>
@@ -82,6 +83,13 @@
                                                 Restore
                                             </button>
                                         </form>
+                                        @if(auth()->user()->isSuperAdmin())
+                                            <button type="button"
+                                                    @click="askDelete(@js(['id' => $project->id, 'name' => $project->project_name, 'surveys' => $project->surveys_count, 'responses' => (int) $project->surveys_sum_respondents_count]))"
+                                                    class="text-xs font-black uppercase tracking-widest text-red-600 hover:text-red-800 transition-colors">
+                                                Delete permanently
+                                            </button>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -100,6 +108,37 @@
 
         @if($projects->hasPages())
             <div>{{ $projects->links() }}</div>
+        @endif
+
+        @if(auth()->user()->isSuperAdmin())
+        <!-- Permanent delete confirmation -->
+        <div x-show="deleting" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="delete-title" @keydown.escape.window="deleting = null">
+            <div class="absolute inset-0 bg-gray-900/60" @click="deleting = null"></div>
+            <form x-show="deleting" :action="deleting ? '{{ url('archive/projects') }}/' + deleting.id : ''" method="POST"
+                  class="relative bg-white rounded-2xl shadow-2xl max-w-lg w-full p-8 space-y-5">
+                @csrf
+                @method('DELETE')
+                <h2 id="delete-title" class="text-xl font-bold text-gray-900">Delete project permanently?</h2>
+                <p class="text-sm text-gray-700" x-show="deleting">
+                    This deletes <strong x-text="deleting?.name"></strong> and its
+                    <strong x-text="(deleting?.surveys ?? 0) + ((deleting?.surveys === 1) ? ' survey' : ' surveys')"></strong> and
+                    <strong x-text="(deleting?.responses ?? 0) + ((deleting?.responses === 1) ? ' response' : ' responses')"></strong>.
+                    <span class="text-red-700 font-bold">This cannot be undone.</span>
+                </p>
+                <div class="space-y-2">
+                    <label for="confirm_name" class="text-xs font-bold text-gray-500 uppercase tracking-widest">Type the project name to confirm</label>
+                    <input id="confirm_name" type="text" name="confirm_name" x-model="typed" autocomplete="off"
+                           class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-red-500 focus:border-red-500">
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" @click="deleting = null" class="px-5 py-2.5 text-sm font-bold text-gray-500 uppercase tracking-widest hover:text-gray-700">Cancel</button>
+                    <button type="submit" :disabled="!deleting || typed !== deleting.name"
+                            class="bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-black uppercase tracking-widest shadow-md hover:bg-red-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                        Delete permanently
+                    </button>
+                </div>
+            </form>
+        </div>
         @endif
     </div>
 </x-layouts.dashboard>
