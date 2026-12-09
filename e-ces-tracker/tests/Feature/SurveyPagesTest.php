@@ -6,6 +6,8 @@ use App\Models\Project;
 use App\Models\Survey;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Exceptions;
+use RuntimeException;
 use Tests\TestCase;
 
 class SurveyPagesTest extends TestCase
@@ -158,5 +160,50 @@ class SurveyPagesTest extends TestCase
             ->assertNotFound();
 
         $this->assertSame(0, Survey::count());
+    }
+
+    public function test_failed_save_shows_a_plain_message_and_logs_the_real_error(): void
+    {
+        Exceptions::fake();
+        Survey::creating(fn () => throw new RuntimeException('SQLSTATE[23502]: secret table details'));
+
+        $project = Project::factory()->create(['department' => 'SIT']);
+        $admin = User::factory()->admin('SIT')->create();
+
+        $this->actingAs($admin)
+            ->from(route('surveys.create'))
+            ->post(route('surveys.store'), $this->storePayload($project))
+            ->assertRedirect(route('surveys.create'))
+            ->assertSessionHasErrors(['error' => 'The survey could not be saved. Please try again. If it keeps happening, contact the CES office.']);
+
+        Exceptions::assertReported(fn (RuntimeException $e) => str_contains($e->getMessage(), 'SQLSTATE'));
+        $this->assertSame(0, Survey::count());
+
+        // Back on the builder, the message shows without the database details.
+        $this->actingAs($admin)
+            ->from(route('surveys.create'))
+            ->followingRedirects()
+            ->post(route('surveys.store'), $this->storePayload($project))
+            ->assertSee('The survey could not be saved.')
+            ->assertDontSee('SQLSTATE');
+    }
+
+    public function test_builder_shows_question_errors(): void
+    {
+        $project = Project::factory()->create(['department' => 'SIT']);
+        $admin = User::factory()->admin('SIT')->create();
+        $payload = ['questions' => [['question_text' => '', 'type' => 'scale']]] + $this->storePayload($project);
+
+        $this->actingAs($admin)
+            ->from(route('surveys.create'))
+            ->post(route('surveys.store'), $payload)
+            ->assertSessionHasErrors('questions.0.question_text');
+
+        $this->actingAs($admin)
+            ->from(route('surveys.create'))
+            ->followingRedirects()
+            ->post(route('surveys.store'), $payload)
+            ->assertSee('role="alert"', false)
+            ->assertSee('The question text field is required.');
     }
 }

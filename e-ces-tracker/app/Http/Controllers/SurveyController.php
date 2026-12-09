@@ -54,6 +54,12 @@ class SurveyController extends Controller
             'questions.*.is_required' => 'nullable',
             'questions.*.choices' => 'nullable|array',
             'questions.*.choices.*' => 'nullable|string|max:255',
+        ], [], [
+            // Readable names for the error banner instead of "questions.0.question_text".
+            'questions' => 'questions',
+            'questions.*.question_text' => 'question text',
+            'questions.*.type' => 'question type',
+            'questions.*.choices.*' => 'choice',
         ]);
 
         // Admins may only attach surveys to their own department's projects.
@@ -85,8 +91,11 @@ class SurveyController extends Controller
 
             return redirect()->route('surveys.index')->with('success', 'Survey built and saved successfully!');
 
-        } catch (\Exception $e) {
-            return back()->withErrors(['error' => $e->getMessage()])->withInput();
+        } catch (\Throwable $e) {
+            // Log the real cause for the developers; never show database details to the user.
+            report($e);
+
+            return back()->withErrors(['error' => 'The survey could not be saved. Please try again. If it keeps happening, contact the CES office.'])->withInput();
         }
     }
 

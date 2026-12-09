@@ -30,6 +30,21 @@
             </a>
         </div>
 
+        {{-- Errors with no field of their own on this page: a failed save, and anything about the questions. --}}
+        @php
+            $formErrors = collect($errors->getMessages())
+                ->filter(fn ($messages, $key) => $key === 'error' || str_starts_with($key, 'questions'))
+                ->flatten()
+                ->unique();
+        @endphp
+        @if($formErrors->isNotEmpty())
+            <div role="alert" class="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl text-sm font-semibold space-y-1">
+                @foreach($formErrors as $message)
+                    <p>{{ $message }}</p>
+                @endforeach
+            </div>
+        @endif
+
         <form action="{{ route('surveys.store') }}" method="POST" class="space-y-8">
             @csrf
 
