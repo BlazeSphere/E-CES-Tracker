@@ -15,6 +15,18 @@ class AuditLog extends Model
         'user_agent',
     ];
 
+    /** Log an action by the signed-in user, with the current request's IP and browser. */
+    public static function record(string $action, string $description): self
+    {
+        return self::create([
+            'user_id' => auth()->id(),
+            'action' => $action,
+            'description' => $description,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

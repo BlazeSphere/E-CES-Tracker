@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AdoptedCommunity;
+use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\School;
@@ -156,6 +157,7 @@ class ProjectController extends Controller
     {
         $this->authorizeAccess($project);
         $project->delete();
+        AuditLog::record('Project Archived', "Archived project #{$project->id}: {$project->project_name}");
 
         // Restoring happens on the Archive page (ArchiveController).
         return redirect()->route('projects.index')

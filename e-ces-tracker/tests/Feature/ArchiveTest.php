@@ -99,6 +99,26 @@ class ArchiveTest extends TestCase
         $this->assertNotSoftDeleted($project);
     }
 
+    public function test_archive_and_restore_are_written_to_the_audit_log(): void
+    {
+        $admin = User::factory()->admin('SIT')->create();
+        $project = Project::factory()->create(['department' => 'SIT', 'project_name' => 'Coastal Clean-up']);
+
+        $this->actingAs($admin)->delete(route('projects.destroy', $project));
+        $this->actingAs($admin)->post(route('archive.projects.restore', $project->id));
+
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $admin->id,
+            'action' => 'Project Archived',
+            'description' => "Archived project #{$project->id}: Coastal Clean-up",
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $admin->id,
+            'action' => 'Project Restored',
+            'description' => "Restored project #{$project->id}: Coastal Clean-up",
+        ]);
+    }
+
     public function test_admin_cannot_restore_another_departments_project(): void
     {
         $admin = User::factory()->admin('SIT')->create();

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\School;
@@ -46,6 +47,7 @@ class ArchiveController extends Controller
     {
         $project = $this->findArchived($id);
         $project->restore();
+        AuditLog::record('Project Restored', "Restored project #{$project->id}: {$project->project_name}");
 
         return redirect()->route('archive.index')
             ->with('success', "\u{201C}{$project->project_name}\u{201D} restored to Projects.")
