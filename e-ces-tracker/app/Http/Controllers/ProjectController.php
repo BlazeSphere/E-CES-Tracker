@@ -19,25 +19,15 @@ class ProjectController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $query = Project::query();
+        $query = Project::visibleTo($user);
 
         // Capture filters from request
         $search = $request->get('search');
         $status = $request->get('status');
         $department = $request->get('department');
 
-        // Apply department restriction for non-Super Admins
-        if ($user && $user->role !== User::ROLE_SUPER_ADMIN && $user->department) {
-            $query->where('department', $user->department);
-        }
-
         // Apply Filters
-        $query->when($search, function ($q) use ($search) {
-            $q->where(function ($sub) use ($search) {
-                $sub->whereLike('project_name', "%{$search}%")
-                    ->orWhereLike('description', "%{$search}%");
-            });
-        })
+        $query->search($search)
             ->when($status, function ($q) use ($status) {
                 $q->where('status', $status);
             })
@@ -55,7 +45,7 @@ class ProjectController extends Controller
 
         $projects = $query->with(['user', 'adoptedCommunity'])->latest()->paginate(9)->appends($request->all());
         // Lead organizer options: the Super Admin (no department) can pick anyone.
-        $users = $user->role === User::ROLE_SUPER_ADMIN
+        $users = $user->isSuperAdmin()
             ? User::orderBy('name')->get()
             : User::where('department', $user->department)->orderBy('name')->get();
         $schools = School::all();
@@ -63,6 +53,36 @@ class ProjectController extends Controller
         $categories = Category::orderBy('name')->get();
 
         return view('projects.index', compact('projects', 'stats', 'users', 'schools', 'communities', 'categories', 'search', 'status', 'department'));
+    }
+
+    /**
+     * Autocomplete suggestions for the project search boxes (JSON).
+     */
+    public function suggest(Request $request)
+    {
+        $term = trim((string) $request->get('q'));
+
+        if (mb_strlen($term) < 2) {
+            return response()->json([]);
+        }
+
+        $projects = Project::visibleTo(Auth::user())
+            ->search($term)
+            ->with(['user:id,name', 'adoptedCommunity:id,name'])
+            ->orderBy('project_name')
+            ->limit(8)
+            ->get();
+
+        return response()->json($projects->map(fn (Project $p) => [
+            'id' => $p->id,
+            'name' => $p->project_name,
+            'status' => $p->status,
+            'department' => $p->department,
+            'category' => $p->category,
+            'person' => $p->user?->name,
+            'community' => $p->adoptedCommunity?->name,
+            'url' => route('projects.index', ['search' => $p->project_name]),
+        ]));
     }
 
     /**
@@ -146,7 +166,7 @@ class ProjectController extends Controller
      */
     protected function departmentRules(): array
     {
-        return $this->isSuperAdmin()
+        return Auth::user()->isSuperAdmin()
             ? ['department' => 'required|string|exists:schools,code']
             : [];
     }
@@ -156,14 +176,9 @@ class ProjectController extends Controller
      */
     protected function resolveDepartment(array $validated): ?string
     {
-        return $this->isSuperAdmin()
+        return Auth::user()->isSuperAdmin()
             ? $validated['department']
             : Auth::user()->department;
-    }
-
-    protected function isSuperAdmin(): bool
-    {
-        return Auth::user()->role === User::ROLE_SUPER_ADMIN;
     }
 
     /**
@@ -171,9 +186,6 @@ class ProjectController extends Controller
      */
     protected function authorizeAccess(Project $project)
     {
-        $user = Auth::user();
-        if ($user && $user->role !== User::ROLE_SUPER_ADMIN && $project->department !== $user->department) {
-            abort(403, 'Unauthorized access to project.');
-        }
+        abort_unless(Auth::user()->canAccessDepartment($project->department), 403, 'Unauthorized access to project.');
     }
 }

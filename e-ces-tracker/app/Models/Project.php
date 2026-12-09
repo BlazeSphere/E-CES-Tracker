@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToDepartment;
 use Database\Factories\ProjectFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Project extends Model
 {
     /** @use HasFactory<ProjectFactory> */
-    use HasFactory, SoftDeletes;
+    use BelongsToDepartment, HasFactory, SoftDeletes;
 
     public const STATUS_PLANNED = 'Planned';
 
@@ -43,14 +45,30 @@ class Project extends Model
         'adopted_community_id',
     ];
 
+    /**
+     * Free-text search over name, description, category, school code,
+     * person in charge and adopted community.
+     */
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+
+        return $query->when($term !== '', function ($q) use ($term) {
+            $like = "%{$term}%";
+            $q->where(function ($sub) use ($like) {
+                $sub->whereLike('project_name', $like)
+                    ->orWhereLike('description', $like)
+                    ->orWhereLike('category', $like)
+                    ->orWhereLike('department', $like)
+                    ->orWhereHas('user', fn ($u) => $u->whereLike('name', $like))
+                    ->orWhereHas('adoptedCommunity', fn ($c) => $c->whereLike('name', $like));
+            });
+        });
+    }
+
     public function adoptedCommunity(): BelongsTo
     {
         return $this->belongsTo(AdoptedCommunity::class);
-    }
-
-    public function events()
-    {
-        return $this->hasMany(Event::class);
     }
 
     public function surveys()
@@ -61,10 +79,5 @@ class Project extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function getTitleAttribute()
-    {
-        return $this->project_name;
     }
 }

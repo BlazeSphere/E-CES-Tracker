@@ -4,11 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Exports\ProjectReportExport;
 use App\Models\Category;
-use App\Models\Community;
 use App\Models\Project;
 use App\Models\School;
 use App\Models\Survey;
-use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -22,8 +20,7 @@ class ReportController extends Controller
      */
     public function index(Request $request)
     {
-        $user = auth()->user();
-        $isSuperAdmin = $this->isSuperAdmin();
+        $isSuperAdmin = auth()->user()->isSuperAdmin();
 
         // Filter values echoed back into the filter bar
         $dateRange = $request->input('date_range');
@@ -38,17 +35,16 @@ class ReportController extends Controller
 
         $stats = [
             'totalProjects' => $statsQuery->count(),
-            'completedSurveys' => Survey::when(! $isSuperAdmin, function ($q) use ($user) {
-                return $q->whereHas('creator', function ($sq) use ($user) {
-                    $sq->where('department', $user->department);
-                });
-            })->count(),
+            // "Completed" = closed. Scoped by the survey's own department, same rule as projects.
+            'completedSurveys' => Survey::where('status', 'closed')
+                ->when($department && $department !== 'All Departments', fn ($q) => $q->where('department', $department))
+                ->count(),
             'totalVolunteers' => $statsQuery->sum('volunteers_count'),
-            'activeCommunities' => Community::when(! $isSuperAdmin, function ($q) use ($user) {
-                return $q->whereHas('projects', function ($pq) use ($user) {
-                    $pq->where('department', $user->department);
-                });
-            })->count(),
+            // Adopted communities reached by the filtered projects.
+            'activeCommunities' => $this->applyFilters(Project::query(), $request)
+                ->whereNotNull('adopted_community_id')
+                ->distinct()
+                ->count('adopted_community_id'),
         ];
 
         // Pie Chart: Group by category (Admin) or department (Super Admin)
@@ -157,11 +153,6 @@ class ReportController extends Controller
      */
     private function resolveDepartment(Request $request): ?string
     {
-        return $this->isSuperAdmin() ? $request->input('department') : auth()->user()->department;
-    }
-
-    private function isSuperAdmin(): bool
-    {
-        return auth()->user()->role === User::ROLE_SUPER_ADMIN;
+        return auth()->user()->isSuperAdmin() ? $request->input('department') : auth()->user()->department;
     }
 }

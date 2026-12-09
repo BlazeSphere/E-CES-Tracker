@@ -38,7 +38,9 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             SchoolSeeder::class,
+            SchoolAdminSeeder::class,
             CategorySeeder::class,
+            AdoptedCommunitySeeder::class,
             ProjectSeeder::class,
         ]);
     }

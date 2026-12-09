@@ -18,6 +18,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     const ROLE_SUPER_ADMIN = 0;
+
     const ROLE_ADMIN = 1;
 
     public function getRoleNameAttribute()
@@ -27,6 +28,23 @@ class User extends Authenticatable
             self::ROLE_ADMIN => 'Admin',
             default => 'Unknown',
         };
+    }
+
+    /**
+     * The one role check. Everyone who is not a Super Admin is limited to their own department,
+     * so a role added later is scoped by default instead of seeing everything.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === self::ROLE_SUPER_ADMIN;
+    }
+
+    /**
+     * Whether this user may see or change a row that belongs to $department.
+     */
+    public function canAccessDepartment(?string $department): bool
+    {
+        return $this->isSuperAdmin() || $department === $this->department;
     }
 
     /**
@@ -46,11 +64,13 @@ class User extends Authenticatable
     {
         return $this->hasMany(Survey::class, 'created_by');
     }
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => 'integer',
         ];
     }
 }

@@ -4,10 +4,10 @@
 >
     <nav class="flex-grow py-8 px-4 space-y-2">
         <x-sidebar-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')" icon="home">
-            Dashboard {{ auth()->user()->role === 0 ? '(Global)' : '' }}
+            Dashboard {{ auth()->user()->isSuperAdmin() ? '(Global)' : '' }}
         </x-sidebar-link>
 
-        @if(auth()->user()->role === 0)
+        @if(auth()->user()->isSuperAdmin())
             <x-sidebar-link href="{{ route('users.index') }}" :active="request()->routeIs('users.index')" icon="users">
                 User Management
             </x-sidebar-link>
@@ -25,7 +25,7 @@
             </x-sidebar-link>
         @endif
 
-        @if(auth()->user()->role === 1)
+        @if(! auth()->user()->isSuperAdmin())
             <x-sidebar-link href="{{ route('surveys.create') }}" :active="request()->routeIs('surveys.create')" icon="document-add">
                 Survey Builder
             </x-sidebar-link>

@@ -36,6 +36,26 @@ class DashboardSmokeTest extends TestCase
             ->assertViewIs('admin.dashboard');
     }
 
+    public function test_growth_chart_counts_projects_and_surveys_per_month_this_year(): void
+    {
+        $this->travelTo(now()->setDate(now()->year, 6, 15));
+
+        Project::factory()->create(['department' => 'SIT', 'created_at' => now()->setDate(now()->year, 2, 10)]);
+        Project::factory()->count(2)->create(['department' => 'SIT', 'created_at' => now()->setDate(now()->year, 5, 3)]);
+        Project::factory()->create(['department' => 'SE', 'created_at' => now()->setDate(now()->year, 5, 3)]);
+        Project::factory()->create(['department' => 'SIT', 'created_at' => now()->subYear()]);
+
+        $response = $this->actingAs(User::factory()->superAdmin()->create())
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('new Chart(canvas', false);
+
+        $chart = $response->viewData('growthChart');
+        $this->assertSame(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], $chart['labels']);
+        $this->assertSame([0, 1, 0, 0, 3, 0], $chart['projects']);
+        $this->assertSame([0, 0, 0, 0, 0, 0], $chart['surveys']);
+    }
+
     public function test_inactive_user_is_sent_to_account_locked(): void
     {
         $this->actingAs(User::factory()->admin('SIT')->inactive()->create())

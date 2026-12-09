@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\Survey;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,12 +16,7 @@ class SurveyController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $query = Survey::query()->with(['creator', 'project']);
-
-        // If standard Admin, filter by their department
-        if ($user->role === User::ROLE_ADMIN && $user->department) {
-            $query->where('department', $user->department);
-        }
+        $query = Survey::visibleTo($user)->with(['creator', 'project']);
 
         if ($request->has('project_id') && $request->project_id != '') {
             $query->where('project_id', $request->project_id);
@@ -31,11 +25,7 @@ class SurveyController extends Controller
         $surveys = $query->withCount('questions')->latest()->paginate(10)->appends($request->all());
 
         // Fetch projects for the filter dropdown
-        $projectQuery = Project::query();
-        if ($user->role === User::ROLE_ADMIN && $user->department) {
-            $projectQuery->where('department', $user->department);
-        }
-        $projects = $projectQuery->get();
+        $projects = Project::visibleTo($user)->get();
         $selectedProject = $request->project_id;
 
         return view('surveys.index', compact('surveys', 'projects', 'selectedProject'));
@@ -46,14 +36,7 @@ class SurveyController extends Controller
      */
     public function create()
     {
-        $user = Auth::user();
-        $query = Project::query();
-
-        if ($user->role === User::ROLE_ADMIN && $user->department) {
-            $query->where('department', $user->department);
-        }
-
-        $projects = $query->latest()->get();
+        $projects = Project::visibleTo(Auth::user())->latest()->get();
 
         return view('surveys.create', compact('projects'));
     }
@@ -158,10 +141,6 @@ class SurveyController extends Controller
      */
     protected function authorizeSurvey(Survey $survey): void
     {
-        $user = Auth::user();
-
-        if ($user->role === User::ROLE_ADMIN && $survey->department !== $user->department) {
-            abort(403);
-        }
+        abort_unless(Auth::user()->canAccessDepartment($survey->department), 403);
     }
 }

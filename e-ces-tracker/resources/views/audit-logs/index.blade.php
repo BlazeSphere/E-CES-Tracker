@@ -31,7 +31,6 @@
                     </div>
                 </div>
 
-                @if($isSuperAdmin)
                     <div class="w-full md:w-64">
                         <select name="user_id" onchange="this.form.submit()" class="w-full bg-gray-50 border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-[#1b8c00] focus:border-[#1b8c00] transition-all">
                             <option value="">All Users</option>
@@ -42,7 +41,6 @@
                             @endforeach
                         </select>
                     </div>
-                @endif
 
                 <button type="submit" class="bg-[#1b8c00] text-white px-8 py-3 rounded-xl font-bold text-sm hover:bg-[#167000] transition-all shadow-lg shadow-green-900/10">
                     Apply Filters

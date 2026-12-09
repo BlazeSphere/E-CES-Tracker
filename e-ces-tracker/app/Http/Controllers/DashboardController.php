@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdoptedCommunity;
 use App\Models\AuditLog;
-use App\Models\Community;
 use App\Models\Project;
 use App\Models\Survey;
 use App\Models\User;
@@ -13,60 +13,57 @@ class DashboardController extends Controller
     public function index()
     {
         $user = auth()->user();
-        $isSuperAdmin = $user->role === User::ROLE_SUPER_ADMIN;
-        $department = $user->department;
+        $projectQuery = Project::visibleTo($user);
+        $surveyQuery = Survey::visibleTo($user);
 
-        $projectQuery = Project::query();
-        $surveyQuery = Survey::query();
-        $communityQuery = Community::query();
-        $auditLogQuery = AuditLog::with('user');
-
-        if (! $isSuperAdmin && $department) {
-            $projectQuery->where('department', $department);
-            $surveyQuery->whereHas('creator', function ($q) use ($department) {
-                $q->where('department', $department);
-            });
-            $communityQuery->whereHas('projects', function ($q) use ($department) {
-                $q->where('department', $department);
-            });
-            $auditLogQuery->whereHas('user', function ($q) use ($department) {
-                $q->where('department', $department);
-            });
-        }
-
-        // Fetch Data for Admin Screenshot
-        $activeProjects = (clone $projectQuery)->where('status', Project::STATUS_IN_PROGRESS)->latest()->get();
-        $latestProject = (clone $projectQuery)->where('status', Project::STATUS_IN_PROGRESS)->with('user')->latest()->first();
-
-        // If Super Admin, show members from any department; otherwise, restrict to user's department
-        $projectMembers = $latestProject
-            ? User::when(! $isSuperAdmin, function ($q) use ($department) {
-                return $q->where('department', $department);
-            })->take(3)->get()
-            : collect();
-
-        $recentSurveys = (clone $surveyQuery)->latest()->take(3)->get();
-
+        // Stat cards shown on both dashboards.
         $data = [
             'activeProjectsCount' => (clone $projectQuery)->where('status', Project::STATUS_IN_PROGRESS)->count(),
-            'communitiesCount' => $communityQuery->count(),
             'volunteersCount' => (clone $projectQuery)->sum('volunteers_count'),
-
-            'activeProjectsList' => $activeProjects,
-            'latestProject' => $latestProject,
-            'projectMembers' => $projectMembers,
-            'recentSurveys' => $recentSurveys,
-
-            // Keeping existing variables for compatibility
-            'surveysCount' => $surveyQuery->count(),
-            'projects' => $projectQuery->with('user')->latest()->take(5)->get(),
-            'auditLogs' => $auditLogQuery->latest()->take(5)->get(),
         ];
 
-        if ($user->role === User::ROLE_ADMIN) {
-            return view('admin.dashboard', $data);
+        if ($user->isSuperAdmin()) {
+            return view('dashboard', $data + [
+                'communitiesCount' => AdoptedCommunity::count(),
+                'surveysCount' => (clone $surveyQuery)->count(),
+                'growthChart' => $this->growthChart($projectQuery, $surveyQuery),
+                'projects' => (clone $projectQuery)->with(['user', 'adoptedCommunity'])->latest()->take(5)->get(),
+                'auditLogs' => AuditLog::with('user')->latest()->take(5)->get(),
+            ]);
         }
 
-        return view('dashboard', $data);
+        $activeProjects = (clone $projectQuery)->where('status', Project::STATUS_IN_PROGRESS)->with('user')->latest()->get();
+        $latestProject = $activeProjects->first();
+
+        return view('admin.dashboard', $data + [
+            // Adopted communities this department's projects reach.
+            'communitiesCount' => (clone $projectQuery)->whereNotNull('adopted_community_id')->distinct()->count('adopted_community_id'),
+            'activeProjectsList' => $activeProjects,
+            'latestProject' => $latestProject,
+            'projectMembers' => $latestProject
+                ? User::where('department', $user->department)->take(3)->get()
+                : collect(),
+            'recentSurveys' => (clone $surveyQuery)->latest()->take(3)->get(),
+        ]);
+    }
+
+    /**
+     * Projects and surveys created per month, Jan → current month.
+     * Grouped in PHP so the query stays database-agnostic.
+     */
+    private function growthChart($projectQuery, $surveyQuery): array
+    {
+        $perMonth = fn ($query) => (clone $query)->whereYear('created_at', now()->year)
+            ->pluck('created_at')
+            ->countBy(fn ($createdAt) => $createdAt->month);
+        $projectsPerMonth = $perMonth($projectQuery);
+        $surveysPerMonth = $perMonth($surveyQuery);
+        $months = range(1, now()->month);
+
+        return [
+            'labels' => array_map(fn ($m) => now()->startOfYear()->month($m)->format('M'), $months),
+            'projects' => array_map(fn ($m) => $projectsPerMonth->get($m, 0), $months),
+            'surveys' => array_map(fn ($m) => $surveysPerMonth->get($m, 0), $months),
+        ];
     }
 }

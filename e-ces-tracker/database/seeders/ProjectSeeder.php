@@ -2,80 +2,148 @@
 
 namespace Database\Seeders;
 
+use App\Models\AdoptedCommunity;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\School;
 use App\Models\Survey;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
+/**
+ * Presentation demo data: 50 projects spread over every school, category,
+ * status, adopted community and month of the current year, plus surveys.
+ */
 class ProjectSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+    private const PROJECT_COUNT = 50;
+
+    /** Activity names per category. Categories missing here fall back to a generic activity. */
+    private const ACTIVITIES = [
+        'Outreach' => ['Feeding Program', 'Relief Goods Distribution', 'Gift-Giving Drive', 'Blood Donation Drive'],
+        'Environmental' => ['Tree Planting', 'Coastal Clean-up', 'Mangrove Rehabilitation', 'Waste Segregation Seminar'],
+        'Educational' => ['Literacy Drive', 'Computer Literacy Training', 'Financial Literacy Seminar', 'Tutorial Program'],
+        'Health' => ['Medical Mission', 'Dental Mission', 'Nutrition Seminar', 'Wellness Caravan'],
+    ];
+
     public function run(): void
     {
-        $superAdmin = User::where('role', 0)->first();
-        $sitAdmin = User::where('department', 'SIT')->first();
-        $schoolCodes = School::pluck('code')->toArray();
+        $superAdmin = User::where('role', User::ROLE_SUPER_ADMIN)->first();
+        $schoolCodes = School::orderBy('id')->pluck('code')->all();
+        $categories = Category::orderBy('id')->pluck('name')->all();
+        $communities = AdoptedCommunity::orderBy('id')->get();
 
-        if (! $superAdmin || empty($schoolCodes)) {
+        if (! $superAdmin || empty($schoolCodes) || empty($categories)) {
             return;
         }
 
-        $categories = Category::pluck('name')->all();
-        $statuses = Project::STATUSES;
+        // Fixed seed: the same numbers every time you re-seed for the presentation.
+        mt_srand(2026);
 
-        // Seed SIT specific projects for the Admin Dashboard
-        for ($i = 1; $i <= 3; $i++) {
-            Project::create([
-                'project_name' => "SIT Initiative $i: ".['Coastal Clean-up SIT', 'IT Literacy Program', 'Hardware Repair Drive'][$i - 1],
-                'description' => 'A dedicated SIT project focusing on community development through technology and service.',
-                'category' => $categories[array_rand($categories)],
-                'department' => 'SIT',
-                'status' => Project::STATUS_IN_PROGRESS,
-                'budget' => rand(10000, 25000),
-                'volunteers_count' => rand(20, 50),
-                'beneficiaries_count' => rand(100, 300),
-                'completion_percentage' => rand(30, 70),
-                'impact_score' => (rand(40, 50) / 10),
-                'user_id' => $sitAdmin->id ?? $superAdmin->id,
-                'created_at' => now()->subDays(rand(1, 30)),
-            ]);
-        }
+        $leads = User::whereNotNull('department')->get()->keyBy('department');
+        $yearStart = now()->startOfYear();
+        $daysSoFar = (int) $yearStart->diffInDays(now());
 
-        // Seed SIT specific surveys
-        for ($i = 1; $i <= 3; $i++) {
-            Survey::create([
-                'title' => "Survey for Community Service in Pachoca - SIT Edition $i",
-                'respondents_count' => rand(30, 80),
-                'satisfaction_score' => (rand(40, 50) / 10),
-                'department' => 'SIT',
-                'form_data' => json_encode(['q1' => 'Was the service helpful?']),
-                'created_by' => $sitAdmin->id ?? $superAdmin->id,
-            ]);
-        }
+        for ($i = 0; $i < self::PROJECT_COUNT; $i++) {
+            $department = $schoolCodes[$i % count($schoolCodes)];
+            $category = $categories[$i % count($categories)];
+            $activities = self::ACTIVITIES[$category] ?? ["{$category} Activity"];
+            $activity = $activities[intdiv($i, count($categories)) % count($activities)];
+            $community = $communities->isNotEmpty() ? $communities[$i % $communities->count()] : null;
+            $status = $this->pickStatus();
 
-        // Randomly seed other projects
-        for ($i = 1; $i <= 7; $i++) {
-            $status = $statuses[array_rand($statuses)];
-            $completion = $status === Project::STATUS_COMPLETED ? 100 : ($status === Project::STATUS_PLANNED ? 0 : rand(10, 90));
+            $createdAt = $yearStart->copy()->addDays(mt_rand(0, max(0, $daysSoFar - 1)));
+            [$startDate, $endDate] = $this->datesFor($status, $createdAt);
 
-            Project::create([
-                'project_name' => "Institutional Project $i: ".['Tree Planting', 'Literacy Drive', 'Medical Mission', 'Coastal Cleanup', 'Coding Workshop'][array_rand(['Tree Planting', 'Literacy Drive', 'Medical Mission', 'Coastal Cleanup', 'Coding Workshop'])],
-                'description' => 'A sample project generated for testing reports and analytics dashboards.',
-                'category' => $categories[array_rand($categories)],
-                'department' => $schoolCodes[array_rand($schoolCodes)],
+            $project = Project::create([
+                'project_name' => $community ? "{$activity} in {$community->name}" : $activity,
+                'description' => "A {$department} community extension activity: ".strtolower($activity)
+                    .($community ? " for the residents of {$community->name}." : '.'),
+                'category' => $category,
+                'department' => $department,
                 'status' => $status,
-                'budget' => rand(5000, 50000),
-                'volunteers_count' => rand(5, 50),
-                'beneficiaries_count' => rand(50, 500),
-                'completion_percentage' => $completion,
-                'impact_score' => (rand(30, 50) / 10),
-                'user_id' => $superAdmin->id,
-                'created_at' => now()->subMonths(rand(0, 5)),
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+                'budget' => mt_rand(10, 160) * 500,
+                'volunteers_count' => $status === Project::STATUS_PLANNED ? 0 : mt_rand(8, 60),
+                'beneficiaries_count' => $status === Project::STATUS_PLANNED ? 0 : mt_rand(40, 450),
+                'completion_percentage' => match ($status) {
+                    Project::STATUS_COMPLETED => 100,
+                    Project::STATUS_IN_PROGRESS => mt_rand(20, 90),
+                    default => 0,
+                },
+                'impact_score' => match ($status) {
+                    Project::STATUS_COMPLETED => mt_rand(35, 50) / 10,
+                    Project::STATUS_IN_PROGRESS => mt_rand(25, 45) / 10,
+                    default => 0,
+                },
+                'user_id' => ($leads[$department] ?? $superAdmin)->id,
+                'adopted_community_id' => $community?->id,
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
             ]);
+
+            $this->seedSurveyFor($project, $leads[$department]->id ?? $superAdmin->id);
         }
+    }
+
+    /** Roughly 40% completed, 35% in progress, 25% planned. */
+    private function pickStatus(): string
+    {
+        $roll = mt_rand(1, 100);
+
+        return match (true) {
+            $roll <= 40 => Project::STATUS_COMPLETED,
+            $roll <= 75 => Project::STATUS_IN_PROGRESS,
+            default => Project::STATUS_PLANNED,
+        };
+    }
+
+    /** @return array{0: Carbon, 1: Carbon} */
+    private function datesFor(string $status, Carbon $createdAt): array
+    {
+        return match ($status) {
+            Project::STATUS_COMPLETED => [$start = $createdAt->copy()->addDays(mt_rand(3, 14)), $start->copy()->addDays(mt_rand(1, 5))],
+            Project::STATUS_IN_PROGRESS => [now()->subDays(mt_rand(1, 20)), now()->addDays(mt_rand(5, 45))],
+            default => [$start = now()->addDays(mt_rand(10, 60)), $start->copy()->addDays(mt_rand(1, 5))],
+        };
+    }
+
+    /**
+     * Completed projects get a closed evaluation, most ongoing ones an active survey,
+     * and some planned ones a draft — so every survey status shows up in the demo.
+     */
+    private function seedSurveyFor(Project $project, int $creatorId): void
+    {
+        $status = match ($project->status) {
+            Project::STATUS_COMPLETED => 'closed',
+            Project::STATUS_IN_PROGRESS => mt_rand(1, 100) <= 60 ? 'active' : null,
+            default => mt_rand(1, 100) <= 30 ? 'draft' : null,
+        };
+
+        if ($status === null) {
+            return;
+        }
+
+        $survey = Survey::create([
+            'project_id' => $project->id,
+            'title' => ($status === 'closed' ? 'Post-Activity Evaluation: ' : 'Participant Feedback: ').$project->project_name,
+            'description' => "Feedback from participants of {$project->project_name}.",
+            'status' => $status,
+            'respondents_count' => $status === 'draft' ? 0 : mt_rand(15, 120),
+            'satisfaction_score' => $status === 'draft' ? 0 : mt_rand(35, 50) / 10,
+            'department' => $project->department,
+            'form_data' => json_encode([]),
+            'created_by' => $creatorId,
+            'created_at' => $project->created_at,
+            'updated_at' => $project->created_at,
+        ]);
+
+        $survey->questions()->createMany([
+            ['question_text' => 'How helpful was this activity for your community?', 'type' => 'scale', 'is_required' => true],
+            ['question_text' => 'Which part of the activity helped you most?', 'type' => 'multiple_choice', 'is_required' => false, 'choices' => ['Seminar / talk', 'Hands-on activity', 'Distribution of goods', 'Consultation']],
+            ['question_text' => 'Any suggestions for the next activity?', 'type' => 'text', 'is_required' => false],
+        ]);
     }
 }

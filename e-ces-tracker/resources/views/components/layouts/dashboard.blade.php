@@ -15,7 +15,7 @@
                     </button>
                     
                     <div class="flex items-center gap-3">
-                        <img src="{{ asset('images/logo.png') }}" class="h-10 w-auto object-contain brightness-0 invert" alt="DWCC Logo">
+                        <img src="{{ asset('images/logo.png') }}" class="h-10 w-10 object-contain bg-white rounded-full p-0.5 shadow-sm" alt="DWCC Logo">
                         <div class="flex flex-col leading-tight border-l border-white/20 pl-3">
                             <span class="text-sm font-bold tracking-tight">Divine Word College of Calapan</span>
                             <span class="text-[10px] font-medium opacity-80 uppercase tracking-widest">Community Extension Services</span>
@@ -26,14 +26,9 @@
                 <!-- Right Header Actions -->
                 <div class="flex items-center gap-6">
                     <div class="max-w-md hidden md:block w-64 lg:w-96">
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <svg class="h-5 w-5 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
-                            </span>
-                            <input type="text" class="block w-full bg-white/10 border-none text-white text-sm rounded-lg pl-10 py-1.5 focus:ring-[#d9f99d] placeholder-white/50" placeholder="Search projects...">
-                        </div>
+                        <form action="{{ route('projects.index') }}" method="GET">
+                            <x-project-search variant="header" :value="request()->routeIs('projects.index') ? request('search') : ''" />
+                        </form>
                     </div>
 
                     <button class="text-white hover:opacity-80 transition-opacity">
@@ -43,7 +38,7 @@
                     <div class="flex items-center gap-3">
                         <div class="text-right hidden sm:block">
                             <p class="text-white font-semibold text-sm leading-none">{{ Auth::user()->name ?? 'User' }}</p>
-                            <p class="text-white/70 text-[10px] uppercase tracking-wider mt-1">{{ Auth::user()->role === 0 ? 'Super Admin' : 'Administrator' }}</p>
+                            <p class="text-white/70 text-[10px] uppercase tracking-wider mt-1">{{ Auth::user()->isSuperAdmin() ? 'Super Admin' : 'Administrator' }}</p>
                         </div>
                         @php
                             $user = Auth::user();
@@ -73,7 +68,7 @@
                 <footer class="bg-[#1b8c00] text-white p-10 flex-shrink-0">
                     <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
                         <div class="flex flex-col items-center lg:items-start">
-                            <img src="{{ asset('images/logo.png') }}" onerror="this.onerror=null; this.src='{{ asset('images/logo.png') }}';" class="w-24 h-24 mb-4 object-contain brightness-0 invert" alt="DWCC Logo">
+                            <img src="{{ asset('images/logo.png') }}" class="w-24 h-24 mb-4 object-contain bg-white rounded-full p-1 shadow-md" alt="DWCC Logo">
                             <h3 class="font-inter font-bold text-base">Divine Word College of Calapan</h3>
                             <p class="font-inter text-xs opacity-80 text-center lg:text-left uppercase tracking-widest">Community Extension Services</p>
                         </div>

@@ -76,11 +76,8 @@
 
         <!-- Filter Bar -->
         <form action="{{ route('projects.index') }}" method="GET" class="bg-white border border-emerald-100 rounded-2xl p-4 shadow-sm flex flex-wrap gap-4 items-center">
-            <div class="flex-grow max-w-md relative">
-                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-                </span>
-                <input type="text" name="search" value="{{ $search }}" placeholder="Search projects..." class="block w-full pl-10 bg-gray-50 border-emerald-50 rounded-xl py-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500 font-medium border-2">
+            <div class="flex-grow max-w-md">
+                <x-project-search :value="$search" />
             </div>
             
             <div class="flex items-center gap-4">
@@ -91,7 +88,7 @@
                     @endforeach
                 </select>
 
-                @if(auth()->user()->role === 0)
+                @if(auth()->user()->isSuperAdmin())
                 <select name="department" onchange="this.form.submit()" class="bg-gray-50 border-emerald-50 rounded-xl px-4 py-2.5 text-sm font-bold text-gray-700 focus:ring-emerald-500 focus:border-emerald-500 border-2">
                     <option value="">All Schools</option>
                     @foreach($schools as $school)
@@ -130,7 +127,7 @@
                                     @endswitch"></span>
                                 {{ $project->status }}
                             </span>
-                            @if(auth()->user()->role === 0)
+                            @if(auth()->user()->isSuperAdmin())
                             <span class="inline-flex px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-gray-200 text-gray-600 border border-gray-300">
                                 {{ $project->department }}
                             </span>
@@ -234,7 +231,7 @@
                                 </div>
                                 <div class="space-y-2">
                                     <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest">Department</label>
-                                    @if(auth()->user()->role === \App\Models\User::ROLE_SUPER_ADMIN)
+                                    @if(auth()->user()->isSuperAdmin())
                                         <select name="department" required class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
                                             <option value="" disabled selected>Select a school...</option>
                                             @foreach($schools as $school)
@@ -326,7 +323,7 @@
                                 </div>
                                 <div class="space-y-2">
                                     <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest">Department</label>
-                                    @if(auth()->user()->role === \App\Models\User::ROLE_SUPER_ADMIN)
+                                    @if(auth()->user()->isSuperAdmin())
                                         <select name="department" required x-model="editingProject.department" class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
                                             <option value="" disabled selected>Select a school...</option>
                                             @foreach($schools as $school)

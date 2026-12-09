@@ -11,7 +11,7 @@
             <x-stat-card label="Active Projects" :value="$activeProjectsCount ?? 50" trend="5" icon="projects" />
             <x-stat-card label="Surveys Conducted" :value="$surveysCount ?? 32" trend="5" icon="surveys" />
             <x-stat-card label="Volunteers" :value="$volunteersCount ?? 50" trend="5" icon="volunteers" />
-            <x-stat-card label="Adopted Communities" :value="$communitiesCount ?? 50" trend="5" icon="communities" />
+            <x-stat-card label="Adopted Communities" :value="$communitiesCount" trend="5" icon="communities" />
         </div>
 
         <!-- Middle Section -->
@@ -108,7 +108,7 @@
                         @foreach($projects as $project)
                             <tr class="hover:bg-gray-50 transition-colors">
                                 <td class="px-6 py-4">
-                                    <p class="text-[#0c4010] font-bold text-sm tracking-tight">{{ $project->title }}</p>
+                                    <p class="text-[#0c4010] font-bold text-sm tracking-tight">{{ $project->project_name }}</p>
                                     <p class="text-[10px] text-[#0c4010] font-medium opacity-60">Project Date: {{ $project->created_at->format('m-d-Y') }}</p>
                                 </td>
                                 <td class="px-6 py-4">
@@ -124,7 +124,7 @@
                                     </div>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <span class="text-xs font-bold text-gray-900">{{ $project->partner_name ?? 'N/A' }}</span>
+                                    <span class="text-xs font-bold text-gray-900">{{ $project->adoptedCommunity?->name ?? 'N/A' }}</span>
                                 </td>
                                 <td class="px-6 py-4">
                                     <span class="inline-flex px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest
@@ -149,4 +149,53 @@
             </div>
         </div>
     </div>
+
+    <script>
+        (() => {
+            const data = @json($growthChart);
+            const canvas = document.getElementById('growthChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+
+            new Chart(canvas, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Projects',
+                            data: data.projects,
+                            borderColor: '#15803d',
+                            backgroundColor: 'rgba(21, 128, 61, 0.12)',
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#15803d',
+                        },
+                        {
+                            label: 'Surveys',
+                            data: data.surveys,
+                            borderColor: '#84cc16',
+                            backgroundColor: 'rgba(132, 204, 22, 0.08)',
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#84cc16',
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } },
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f0f3f5' } },
+                    },
+                },
+            });
+        })();
+    </script>
 </x-layouts.dashboard>

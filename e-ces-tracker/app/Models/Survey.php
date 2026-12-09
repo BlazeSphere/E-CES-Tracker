@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToDepartment;
 use Illuminate\Database\Eloquent\Model;
 
 class Survey extends Model
 {
+    use BelongsToDepartment;
+
     protected $fillable = [
         'project_id',
         'event_id',
@@ -16,10 +19,11 @@ class Survey extends Model
         'respondents_count',
         'satisfaction_score',
         'form_data',
-        'created_by'
+        'created_by',
     ];
 
-    public function project() {
+    public function project()
+    {
         return $this->belongsTo(Project::class);
     }
 
@@ -27,11 +31,9 @@ class Survey extends Model
     {
         return $this->hasMany(SurveyQuestion::class);
     }
-    public function event() {
-        return $this->belongsTo(Event::class);
-    }
 
-    public function creator() {
+    public function creator()
+    {
         return $this->belongsTo(User::class, 'created_by');
     }
 }
