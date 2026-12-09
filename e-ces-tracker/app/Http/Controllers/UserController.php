@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\AuditLog;
 use App\Models\School;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
@@ -87,6 +88,17 @@ class UserController extends Controller
             'password' => 'nullable|string|min:8|confirmed',
         ]);
 
+        // Never leave the system without an active Super Admin: nobody could manage users or settings.
+        $staysActiveSuperAdmin = (int) $validated['role'] === User::ROLE_SUPER_ADMIN && $validated['status'] === 'active';
+        $isLastActiveSuperAdmin = $user->isSuperAdmin() && $user->status === 'active'
+            && User::where('role', User::ROLE_SUPER_ADMIN)->where('status', 'active')->whereKeyNot($user->id)->doesntExist();
+
+        if ($isLastActiveSuperAdmin && ! $staysActiveSuperAdmin) {
+            throw ValidationException::withMessages([
+                'role' => 'At least one active Super Admin must remain.',
+            ]);
+        }
+
         $updateData = [
             'name' => $validated['name'],
             'email' => $validated['email'],
@@ -95,7 +107,7 @@ class UserController extends Controller
             'department' => $validated['department'],
         ];
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $updateData['password'] = Hash::make($validated['password']);
         }
 
