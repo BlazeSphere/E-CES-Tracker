@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Project;
 use App\Models\Survey;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -11,26 +12,37 @@ class CompletedSurveysStatTest extends TestCase
 {
     use RefreshDatabase;
 
+    private Project $sitHealth;
+
+    private Project $sitOldEducation;
+
+    private Project $seHealth;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        // The creator is from SE, but these surveys belong to SIT: the survey's own department must win.
+        $this->sitHealth = Project::factory()->create(['department' => 'SIT', 'category' => 'Health']);
+        $this->sitOldEducation = Project::factory()->create(['department' => 'SIT', 'category' => 'Educational', 'created_at' => now()->subYears(2)]);
+        $this->seHealth = Project::factory()->create(['department' => 'SE', 'category' => 'Health']);
+
+        // The creator is from SE, but these surveys belong to SIT projects: the project decides.
         $seCreator = User::factory()->admin('SE')->create();
 
-        $this->survey('SIT', 'closed', $seCreator);
-        $this->survey('SIT', 'closed', $seCreator);
-        $this->survey('SIT', 'active', $seCreator);
-        $this->survey('SIT', 'draft', $seCreator);
-        $this->survey('SE', 'closed', $seCreator);
+        $this->survey($this->sitHealth, 'closed', $seCreator);
+        $this->survey($this->sitOldEducation, 'closed', $seCreator);
+        $this->survey($this->sitHealth, 'active', $seCreator);
+        $this->survey($this->sitHealth, 'draft', $seCreator);
+        $this->survey($this->seHealth, 'closed', $seCreator);
     }
 
-    private function survey(string $department, string $status, User $creator): void
+    private function survey(Project $project, string $status, User $creator): void
     {
         Survey::create([
-            'title' => "{$department} {$status} survey",
+            'project_id' => $project->id,
+            'title' => "{$project->department} {$status} survey",
             'status' => $status,
-            'department' => $department,
+            'department' => $project->department,
             'created_by' => $creator->id,
             'form_data' => json_encode([]),
         ]);
@@ -61,5 +73,29 @@ class CompletedSurveysStatTest extends TestCase
 
         $this->assertSame(2, $this->completedSurveys($superAdmin, ['department' => 'SIT']));
         $this->assertSame(3, $this->completedSurveys($superAdmin, ['department' => 'All Departments']));
+    }
+
+    public function test_category_filter_applies(): void
+    {
+        $admin = User::factory()->admin('SIT')->create();
+
+        $this->assertSame(1, $this->completedSurveys($admin, ['category' => 'Health']));
+        $this->assertSame(1, $this->completedSurveys($admin, ['category' => 'Educational']));
+        $this->assertSame(2, $this->completedSurveys($admin, ['category' => 'All Projects']));
+    }
+
+    public function test_date_range_filter_applies(): void
+    {
+        // The old project's survey drops out, the same way the old project leaves "Total Projects".
+        $this->assertSame(1, $this->completedSurveys(User::factory()->admin('SIT')->create(), ['date_range' => 'Current Year']));
+    }
+
+    public function test_archived_projects_surveys_count_only_when_included(): void
+    {
+        $this->sitHealth->delete();
+        $admin = User::factory()->admin('SIT')->create();
+
+        $this->assertSame(1, $this->completedSurveys($admin));
+        $this->assertSame(2, $this->completedSurveys($admin, ['include_archived' => 1]));
     }
 }

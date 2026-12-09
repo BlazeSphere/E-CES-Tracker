@@ -37,8 +37,10 @@ class ReportController extends Controller
         $stats = [
             'totalProjects' => $statsQuery->count(),
             // "Completed" = closed. Scoped by the survey's own department, same rule as projects.
+            // Closed surveys of the projects the filters select, so this card follows
+            // the same school, category, date range and "Include archived" as the rest.
             'completedSurveys' => Survey::where('status', 'closed')
-                ->when($department && $department !== 'All Departments', fn ($q) => $q->where('department', $department))
+                ->whereIn('project_id', $this->applyFilters(Project::query(), $request)->select('id'))
                 ->count(),
             'totalVolunteers' => $statsQuery->sum('volunteers_count'),
             // Adopted communities reached by the filtered projects.
