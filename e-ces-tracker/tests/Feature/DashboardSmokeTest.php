@@ -165,6 +165,16 @@ class DashboardSmokeTest extends TestCase
             ->assertDontSee('href="#" title="Attendance Tracking"', false);
     }
 
+    public function test_support_center_is_greyed_out_for_both_roles(): void
+    {
+        foreach ([User::factory()->superAdmin()->create(), User::factory()->admin('SIT')->create()] as $user) {
+            $this->actingAs($user)->get('/dashboard')
+                ->assertOk()
+                ->assertSee('title="Support (coming soon)"', false)
+                ->assertDontSee('href="#" title="Support Center"', false);
+        }
+    }
+
     public function test_super_admin_sidebar_links_to_surveys(): void
     {
         // Sidebar links carry their label as the title attribute.
