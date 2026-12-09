@@ -48,7 +48,7 @@
             <x-sidebar-link href="{{ route('reports.index') }}" :active="request()->routeIs('reports.index')" icon="chart-bar">
                 Reports
             </x-sidebar-link>
-            <x-sidebar-link href="#" :active="false" icon="user-group">
+            <x-sidebar-link icon="user-group" soon>
                 Attendance Tracking
             </x-sidebar-link>
         @endif

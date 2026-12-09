@@ -1,7 +1,20 @@
-@props(['active' => false, 'icon' => ''])
+@props(['active' => false, 'icon' => '', 'soon' => false])
 
-<a {{ $attributes->merge(['class' => 'flex items-center py-3 rounded-full transition-all duration-300 ' . ($active ? 'bg-[#d9f99d] text-[#15803d] font-bold shadow-sm' : 'text-gray-600 hover:bg-gray-50 font-semibold')]) }}
-   :class="sidebarOpen ? 'px-6' : 'justify-center px-0'" title="{{ trim(strip_tags($slot)) }}">
+{{-- soon: a planned page that isn't built yet. Shown greyed out with a "Soon" tag, not clickable. --}}
+@php
+    $tag = $soon ? 'span' : 'a';
+    $label = trim(strip_tags($slot));
+    $stateClass = match (true) {
+        $soon => 'text-gray-400 font-semibold cursor-not-allowed',
+        $active => 'bg-[#d9f99d] text-[#15803d] font-bold shadow-sm',
+        default => 'text-gray-600 hover:bg-gray-50 font-semibold',
+    };
+@endphp
+
+<{{ $tag }} {{ ($soon ? $attributes->except('href') : $attributes)->merge(['class' => 'flex items-center py-3 rounded-full transition-all duration-300 '.$stateClass]) }}
+   :class="sidebarOpen ? 'px-6' : 'justify-center px-0'"
+   title="{{ $soon ? $label.' (coming soon)' : $label }}"
+   @if($soon) aria-disabled="true" @endif>
     <div class="w-5 h-5 flex-shrink-0" :class="sidebarOpen ? 'mr-3' : ''">
         @if($icon == 'home')
             <svg xmlns="http://www.w3.org/2000/svg" class="w-full h-full" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -45,5 +58,8 @@
     <span class="font-inter text-sm whitespace-nowrap overflow-hidden transition-all duration-300 origin-left" 
           :class="sidebarOpen ? 'w-auto opacity-100' : 'hidden'">
         {{ $slot }}
+        @if($soon)
+            <span class="ml-2 px-2 py-0.5 rounded-full bg-gray-100 text-[9px] font-black uppercase tracking-widest text-gray-500 align-middle">Soon</span>
+        @endif
     </span>
-</a>
+</{{ $tag }}>
