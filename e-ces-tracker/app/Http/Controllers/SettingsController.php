@@ -6,6 +6,8 @@ use App\Models\AdoptedCommunity;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\School;
+use App\Models\Survey;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -84,12 +86,28 @@ class SettingsController extends Controller
             'description' => 'nullable|string',
         ]);
 
-        School::updateOrCreate(
-            ['id' => $request->id],
-            $validated
-        );
+        // Users, projects and surveys store the school *code*, so a code change moves them too.
+        DB::transaction(function () use ($validated) {
+            $school = School::find($validated['id'] ?? null);
 
-        return redirect()->route('settings.index')->with('success', 'School saved successfully!');
+            if (! $school) {
+                School::create($validated);
+
+                return;
+            }
+
+            $oldCode = $school->code;
+            $school->update($validated);
+
+            if ($oldCode !== $school->code) {
+                $new = ['department' => $school->code];
+                User::where('department', $oldCode)->update($new);
+                Project::withTrashed()->where('department', $oldCode)->update($new);
+                Survey::where('department', $oldCode)->update($new);
+            }
+        });
+
+        return redirect()->route('settings.index', ['tab' => 'schools'])->with('success', 'School saved successfully!');
     }
 
     /**
@@ -113,13 +131,26 @@ class SettingsController extends Controller
     }
 
     /**
-     * Delete a school.
+     * Delete a school, unless a user, project (including archived ones) or survey still uses its code.
      */
     public function destroySchool(School $school)
     {
+        $usage = collect([
+            'user' => User::where('department', $school->code)->count(),
+            'project' => Project::withTrashed()->where('department', $school->code)->count(),
+            'survey' => Survey::where('department', $school->code)->count(),
+        ])->filter();
+
+        if ($usage->isNotEmpty()) {
+            $parts = $usage->map(fn ($count, $noun) => $count.' '.str($noun)->plural($count))->values();
+
+            return redirect()->route('settings.index', ['tab' => 'schools'])
+                ->withErrors(['school' => "Cannot delete \"{$school->code}\": used by {$parts->join(', ', ' and ')}."]);
+        }
+
         $school->delete();
 
-        return redirect()->route('settings.index')->with('success', 'School deleted successfully!');
+        return redirect()->route('settings.index', ['tab' => 'schools'])->with('success', 'School deleted successfully!');
     }
 
     /**
