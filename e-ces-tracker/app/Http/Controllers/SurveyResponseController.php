@@ -135,11 +135,12 @@ class SurveyResponseController extends Controller
         });
     }
 
-    /** Drafts are still being built; active and closed surveys can take paper forms. */
+    /** Drafts are still being built; active and closed surveys can take paper forms, unless the project is archived. */
     private function authorizeEncoding(Survey $survey): void
     {
         abort_unless(Auth::user()->canAccessDepartment($survey->department), 403);
         abort_if($survey->status === 'draft', 403, 'Draft surveys cannot take responses yet.');
+        abort_if($survey->projectIsArchived(), 403, "This survey's project is archived.");
     }
 
     private function findByToken(string $token): Survey

@@ -261,4 +261,59 @@ class SurveyResponseTest extends TestCase
             ->assertSee('Bring more volunteers')
             ->assertSee('Maria Santos');
     }
+
+    // --- Archived project ----------------------------------------------------
+
+    public function test_archived_projects_survey_stops_taking_public_responses(): void
+    {
+        $this->survey->project->delete();
+
+        $this->get(route('surveys.public.show', $this->survey->public_token))
+            ->assertOk()
+            ->assertSee("This survey isn't accepting responses");
+
+        $this->submit(['answers' => $this->answers()])
+            ->assertSee("This survey isn't accepting responses");
+
+        $this->assertSame(0, $this->survey->responses()->count());
+    }
+
+    public function test_restoring_the_project_reopens_the_public_link(): void
+    {
+        $project = $this->survey->project;
+        $project->delete();
+        $project->restore();
+
+        $this->submit(['answers' => $this->answers()])
+            ->assertRedirect(route('surveys.public.thanks', $this->survey->public_token));
+
+        $this->assertSame(1, $this->survey->responses()->count());
+    }
+
+    public function test_archived_projects_survey_cannot_be_encoded(): void
+    {
+        $this->survey->project->delete();
+        $admin = User::factory()->admin('SIT')->create();
+
+        $this->actingAs($admin)->get(route('surveys.encode', $this->survey))->assertForbidden();
+        $this->actingAs($admin)->post(route('surveys.encode.store', $this->survey), ['answers' => $this->answers()])->assertForbidden();
+        $this->assertSame(0, $this->survey->responses()->count());
+    }
+
+    public function test_survey_pages_still_name_an_archived_project(): void
+    {
+        $this->survey->project->delete();
+        $admin = User::factory()->admin('SIT')->create();
+
+        $this->actingAs($admin)->get(route('surveys.show', $this->survey))
+            ->assertOk()
+            ->assertSee('Coastal Clean-up')
+            ->assertSee('project is <strong>archived</strong>', false)
+            ->assertDontSee(route('surveys.encode', $this->survey));
+
+        $this->actingAs($admin)->get(route('surveys.index'))
+            ->assertOk()
+            ->assertSee('Coastal Clean-up')
+            ->assertSee('Archived');
+    }
 }

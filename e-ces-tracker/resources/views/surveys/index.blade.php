@@ -54,6 +54,7 @@
                             </td>
                             <td class="px-6 py-5">
                                 <span class="text-xs font-bold text-gray-700">{{ $survey->project->project_name ?? 'Unassigned' }}</span>
+                                @if($survey->projectIsArchived()) <x-archived-badge /> @endif
                             </td>
                             <td class="px-6 py-5">
                                 <div class="flex flex-col items-start gap-1">

@@ -34,9 +34,15 @@ class Survey extends Model
         });
     }
 
+    /** Includes archived projects, so a survey keeps showing which project it belongs to. */
     public function project()
     {
-        return $this->belongsTo(Project::class);
+        return $this->belongsTo(Project::class)->withTrashed();
+    }
+
+    public function projectIsArchived(): bool
+    {
+        return (bool) $this->project?->trashed();
     }
 
     public function questions()
@@ -61,7 +67,8 @@ class Survey extends Model
 
     public function isAcceptingResponses(): bool
     {
-        return $this->status === 'active';
+        // An archived project's surveys stop collecting answers until the project is restored.
+        return $this->status === 'active' && ! $this->projectIsArchived();
     }
 
     /**

@@ -6,6 +6,7 @@
                 <h1 class="text-4xl font-bold text-black font-inter tracking-tight">{{ $survey->title }}</h1>
                 <p class="text-emerald-900 font-semibold text-base font-inter mt-1">
                     {{ $survey->project->project_name ?? 'Unassigned project' }}
+                    @if($survey->projectIsArchived()) <x-archived-badge /> @endif
                 </p>
             </div>
             <div class="flex items-center gap-4 flex-shrink-0">
@@ -13,7 +14,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
                     Back to List
                 </a>
-                @if($survey->status !== 'draft')
+                @if($survey->status !== 'draft' && ! $survey->projectIsArchived())
                     <a href="{{ route('surveys.encode', $survey) }}" class="border-2 border-emerald-800 text-emerald-800 px-5 py-2 rounded-xl text-sm font-bold hover:bg-emerald-50 transition-colors">
                         Encode Response
                     </a>
@@ -75,11 +76,15 @@
             <div class="flex flex-col md:flex-row gap-8 items-start">
                 <div class="flex-1 space-y-4 min-w-0">
                     <h3 class="text-lg font-bold text-gray-900">Share with respondents</h3>
-                    @unless($survey->isAcceptingResponses())
+                    @if($survey->projectIsArchived())
+                        <p class="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+                            This survey's project is <strong>archived</strong>, so the link doesn't accept responses. Restore the project to reopen it.
+                        </p>
+                    @elseif(! $survey->isAcceptingResponses())
                         <p class="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
                             This link only accepts responses while the survey is <strong>Active</strong>. It's {{ $survey->status }} right now.
                         </p>
-                    @endunless
+                    @endif
                     <div class="flex gap-2">
                         <input type="text" readonly value="{{ $shareUrl }}" aria-label="Survey link" class="flex-1 min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-700">
                         <button type="button" @click="copy()" class="bg-emerald-800 text-white px-5 rounded-xl text-sm font-bold hover:bg-emerald-900 transition-colors flex-shrink-0" x-text="copied ? 'Copied!' : 'Copy link'"></button>
