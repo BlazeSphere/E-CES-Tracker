@@ -111,10 +111,10 @@ class ProjectController extends Controller
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'budget' => 'nullable|numeric|min:0',
-            'user_id' => 'required|exists:users,id', // Person in Charge
+            'user_id' => $this->personInChargeRule(),
             'adopted_community_id' => 'nullable|exists:adopted_communities,id',
             ...$this->departmentRules(),
-        ]);
+        ], ['user_id.exists' => 'Pick a person in charge from your department.']);
 
         $validated['department'] = $this->resolveDepartment($validated);
         $validated['budget'] ??= 0; // Optional in the form, but the column is NOT NULL.
@@ -139,10 +139,10 @@ class ProjectController extends Controller
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'budget' => 'nullable|numeric|min:0',
-            'user_id' => 'required|exists:users,id',
+            'user_id' => $this->personInChargeRule(),
             'adopted_community_id' => 'nullable|exists:adopted_communities,id',
             ...$this->departmentRules(),
-        ]);
+        ], ['user_id.exists' => 'Pick a person in charge from your department.']);
 
         $validated['department'] = $this->resolveDepartment($validated);
         $validated['budget'] ??= 0; // Optional in the form, but the column is NOT NULL.
@@ -191,6 +191,19 @@ class ProjectController extends Controller
         return Auth::user()->isSuperAdmin()
             ? ['department' => 'required|string|exists:schools,code']
             : [];
+    }
+
+    /**
+     * Person in charge. An Admin may only pick someone from their own department,
+     * the same people the dropdown offers them. The Super Admin may pick anyone.
+     */
+    protected function personInChargeRule(): array
+    {
+        $user = Auth::user();
+
+        return ['required', $user->isSuperAdmin()
+            ? Rule::exists('users', 'id')
+            : Rule::exists('users', 'id')->where('department', $user->department)];
     }
 
     /**

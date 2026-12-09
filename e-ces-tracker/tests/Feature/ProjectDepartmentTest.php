@@ -158,4 +158,37 @@ class ProjectDepartmentTest extends TestCase
 
         $this->assertEquals(0, $project->fresh()->budget);
     }
+
+    public function test_admin_must_pick_a_person_in_charge_from_their_department(): void
+    {
+        $admin = User::factory()->admin('SIT')->create();
+        $outsider = User::factory()->admin('SE')->create();
+        $superAdmin = User::factory()->superAdmin()->create();
+
+        foreach ([$outsider, $superAdmin] as $lead) {
+            $this->actingAs($admin)
+                ->post('/projects', $this->payload($lead))
+                ->assertSessionHasErrors(['user_id' => 'Pick a person in charge from your department.']);
+        }
+        $this->assertDatabaseCount('projects', 0);
+
+        $project = Project::factory()->create(['department' => 'SIT', 'user_id' => $admin->id]);
+
+        $this->actingAs($admin)
+            ->put("/projects/{$project->id}", $this->payload($outsider))
+            ->assertSessionHasErrors('user_id');
+        $this->assertSame($admin->id, $project->fresh()->user_id);
+    }
+
+    public function test_super_admin_may_pick_anyone_as_person_in_charge(): void
+    {
+        $superAdmin = User::factory()->superAdmin()->create();
+        $seLead = User::factory()->admin('SE')->create();
+
+        $this->actingAs($superAdmin)
+            ->post('/projects', $this->payload($seLead, ['department' => 'SIT']))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($seLead->id, Project::sole()->user_id);
+    }
 }
