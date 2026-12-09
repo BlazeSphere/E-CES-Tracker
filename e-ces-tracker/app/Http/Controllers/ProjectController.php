@@ -117,6 +117,7 @@ class ProjectController extends Controller
         ]);
 
         $validated['department'] = $this->resolveDepartment($validated);
+        $validated['budget'] ??= 0; // Optional in the form, but the column is NOT NULL.
 
         Project::create($validated);
 
@@ -144,6 +145,7 @@ class ProjectController extends Controller
         ]);
 
         $validated['department'] = $this->resolveDepartment($validated);
+        $validated['budget'] ??= 0; // Optional in the form, but the column is NOT NULL.
 
         $project->update($validated);
 

@@ -139,4 +139,23 @@ class ProjectDepartmentTest extends TestCase
         $this->actingAs($superAdmin)->get("/projects/{$project->id}/edit")->assertNotFound();
         $this->actingAs($superAdmin)->get("/projects/{$project->id}")->assertMethodNotAllowed();
     }
+
+    public function test_blank_budget_is_saved_as_zero(): void
+    {
+        // The form sends an empty budget field; it must not hit the NOT NULL column as null.
+        $admin = User::factory()->admin('SIT')->create();
+
+        $this->actingAs($admin)
+            ->post('/projects', $this->payload($admin, ['budget' => '']))
+            ->assertSessionHasNoErrors();
+
+        $project = Project::sole();
+        $this->assertEquals(0, $project->budget);
+
+        $this->actingAs($admin)
+            ->put("/projects/{$project->id}", $this->payload($admin, ['budget' => '']))
+            ->assertSessionHasNoErrors();
+
+        $this->assertEquals(0, $project->fresh()->budget);
+    }
 }
