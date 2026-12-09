@@ -1,0 +1,23 @@
+{
+    "preset": "laravel",
+    "notPath": [
+        "database/migrations/0001_01_01_000000_create_users_table.php",
+        "database/migrations/2026_04_30_050000_create_projects_table.php",
+        "database/migrations/2026_04_30_050001_create_communities_table.php",
+        "database/migrations/2026_04_30_050316_create_communities_table.php",
+        "database/migrations/2026_04_30_050317_create_events_table.php",
+        "database/migrations/2026_04_30_050317_create_projects_table.php",
+        "database/migrations/2026_05_12_000001_create_audit_logs_table.php",
+        "database/migrations/2026_06_04_150330_add_reporting_columns_to_projects_table.php",
+        "database/migrations/2026_06_04_150331_create_schools_table.php",
+        "database/migrations/2026_06_04_150332_create_adopted_communities_table.php",
+        "database/migrations/2026_06_05_000000_add_department_to_users_table.php",
+        "database/migrations/2026_06_05_000001_add_reporting_columns_to_surveys_table.php",
+        "database/migrations/2026_06_05_000002_create_attendance_and_update_surveys_table.php",
+        "database/migrations/2026_06_06_000000_update_surveys_and_create_questions_tables.php",
+        "database/migrations/2026_06_06_000001_add_metadata_to_survey_questions_table.php",
+        "database/migrations/2026_06_06_000002_add_archiving_to_projects_table.php",
+        "database/migrations/2026_06_06_000003_add_project_id_to_surveys_table.php",
+        "database/migrations/2026_06_06_000004_add_adopted_community_id_to_projects_table.php"
+    ]
+}
