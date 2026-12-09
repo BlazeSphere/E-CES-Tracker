@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => 'Asia/Manila', // DWCC is in the Philippines; dates in the UI and exports use local time.
 
     /*
     |--------------------------------------------------------------------------
