@@ -8,11 +8,13 @@
 
         <!-- Stats Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <x-stat-card label="Active Projects" :value="$activeProjectsCount ?? 50" trend="5" icon="projects" />
-            <x-stat-card label="Surveys Conducted" :value="$surveysCount ?? 32" trend="5" icon="surveys" />
-            <x-stat-card label="Volunteers" :value="$volunteersCount ?? 50" trend="5" icon="volunteers" />
-            <x-stat-card label="Adopted Communities" :value="$communitiesCount" trend="5" icon="communities" />
+            <x-stat-card label="Active Projects" :value="$activeProjectsCount" :new="$activeProjectsNew" icon="projects" />
+            <x-stat-card label="Surveys Conducted" :value="$surveysCount" :new="$surveysNew" icon="surveys" />
+            <x-stat-card label="Survey Respondents" :value="$respondentsCount" :new="$respondentsNew" icon="volunteers" />
+            <x-stat-card label="Adopted Communities" :value="$communitiesCount" :new="$communitiesNew" icon="communities" />
         </div>
+
+        <x-dashboard-charts :charts="$charts" />
 
         <!-- Middle Section -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">

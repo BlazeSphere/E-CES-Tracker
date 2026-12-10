@@ -18,12 +18,15 @@
             </div>
         </div>
 
-        <!-- Top Row: 3 Stat cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <x-stat-card label="Active Projects" :value="$activeProjectsCount" trend="2" icon="projects" />
-            <x-stat-card label="Communities Reached" :value="$communitiesCount" trend="4" icon="communities" />
-            <x-stat-card label="Total Volunteers" :value="$volunteersCount" trend="78" icon="volunteers" />
+        <!-- Top Row: Stat cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <x-stat-card label="Active Projects" :value="$activeProjectsCount" :new="$activeProjectsNew" icon="projects" />
+            <x-stat-card label="Surveys Conducted" :value="$surveysCount" :new="$surveysNew" icon="surveys" />
+            <x-stat-card label="Communities Reached" :value="$communitiesCount" :new="$communitiesNew" icon="communities" />
+            <x-stat-card label="Survey Respondents" :value="$respondentsCount" :new="$respondentsNew" icon="volunteers" />
         </div>
+
+        <x-dashboard-charts :charts="$charts" />
 
         <!-- Middle Section (2 Columns) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">

@@ -100,12 +100,20 @@ class ProjectSeeder extends Seeder
         };
     }
 
-    /** @return array{0: Carbon, 1: Carbon} */
+    /**
+     * Completed and ongoing projects start a few days after they were proposed (never in the
+     * future), so their reach spreads over the whole year. Completed ones have ended; ongoing
+     * ones run past today; planned ones start later.
+     *
+     * @return array{0: Carbon, 1: Carbon}
+     */
     private function datesFor(string $status, Carbon $createdAt): array
     {
+        $startedBy = fn () => $createdAt->copy()->addDays(mt_rand(3, 14))->min(now()->subDay());
+
         return match ($status) {
-            Project::STATUS_COMPLETED => [$start = $createdAt->copy()->addDays(mt_rand(3, 14)), $start->copy()->addDays(mt_rand(1, 5))],
-            Project::STATUS_IN_PROGRESS => [now()->subDays(mt_rand(1, 20)), now()->addDays(mt_rand(5, 45))],
+            Project::STATUS_COMPLETED => [$start = $startedBy(), $start->copy()->addDays(mt_rand(1, 5))->min(now())],
+            Project::STATUS_IN_PROGRESS => [$startedBy(), now()->addDays(mt_rand(5, 60))],
             default => [$start = now()->addDays(mt_rand(10, 60)), $start->copy()->addDays(mt_rand(1, 5))],
         };
     }
@@ -162,16 +170,24 @@ class ProjectSeeder extends Seeder
     /**
      * Sample answers so results pages and stats have real data: mostly online and
      * anonymous, some with a name, about one in five encoded from paper by staff.
+     * Each response is dated while the survey was open: from the project's start until
+     * two weeks after it ended (closed surveys), or until today (active ones).
      */
     private function seedResponsesFor(Survey $survey, int $encoderId): void
     {
         [$rating, $choice, $suggestion] = $survey->questions()->orderBy('id')->get()->all();
+        $project = $survey->project;
+        $opened = Carbon::parse($project->start_date);
+        $closed = $survey->status === 'closed' ? Carbon::parse($project->end_date)->addDays(14)->min(now()) : now();
+        $window = max(0, (int) $opened->diffInMinutes($closed));
 
-        foreach (range(1, mt_rand(6, 25)) as $i) {
-            $response = $survey->responses()->create([
+        foreach (range(1, mt_rand(8, 30)) as $i) {
+            $answeredAt = $opened->copy()->addMinutes(mt_rand(0, $window));
+            $response = $survey->responses()->make([
                 'respondent_name' => mt_rand(1, 100) <= 30 ? self::SAMPLE_NAMES[array_rand(self::SAMPLE_NAMES)] : null,
                 'encoded_by' => mt_rand(1, 100) <= 20 ? $encoderId : null,
             ]);
+            $response->forceFill(['created_at' => $answeredAt, 'updated_at' => $answeredAt])->save();
 
             $answers = [
                 ['survey_question_id' => $rating->id, 'value' => (string) (mt_rand(1, 100) <= 75 ? mt_rand(4, 5) : mt_rand(2, 3))],

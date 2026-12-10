@@ -79,10 +79,10 @@
 
         <!-- Top Stats: 4 Stat cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <x-stat-card label="Total Projects" :value="$stats['total']" trend="2" icon="projects" />
-            <x-stat-card label="Completed" :value="$stats['completed']" trend="5" icon="projects" />
-            <x-stat-card label="In Progress" :value="$stats['ongoing']" trend="3" icon="projects" />
-            <x-stat-card label="Pending/Planned" :value="$stats['pending']" trend="1" icon="projects" />
+            <x-stat-card label="Total Projects" :value="$stats['total']" icon="projects" />
+            <x-stat-card label="Completed" :value="$stats['completed']" icon="projects" />
+            <x-stat-card label="In Progress" :value="$stats['ongoing']" icon="projects" />
+            <x-stat-card label="Pending/Planned" :value="$stats['pending']" icon="projects" />
         </div>
 
         <!-- Filter Bar -->
