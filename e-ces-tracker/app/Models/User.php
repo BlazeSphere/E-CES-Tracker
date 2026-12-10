@@ -21,22 +21,41 @@ class User extends Authenticatable
 
     const ROLE_ADMIN = 1;
 
+    /** CES office staff: works across every school, but cannot manage users or read the audit log. */
+    const ROLE_CES_STAFF = 2;
+
+    const ROLES = [self::ROLE_SUPER_ADMIN, self::ROLE_ADMIN, self::ROLE_CES_STAFF];
+
     public function getRoleNameAttribute()
     {
         return match ($this->role) {
             self::ROLE_SUPER_ADMIN => 'Super Admin',
             self::ROLE_ADMIN => 'Admin',
+            self::ROLE_CES_STAFF => 'CES Staff',
             default => 'Unknown',
         };
     }
 
     /**
-     * The one role check. Everyone who is not a Super Admin is limited to their own department,
-     * so a role added later is scoped by default instead of seeing everything.
+     * The head of CES: the only role that manages users, reads the audit log and permanently deletes.
      */
     public function isSuperAdmin(): bool
     {
         return $this->role === self::ROLE_SUPER_ADMIN;
+    }
+
+    public function isCesStaff(): bool
+    {
+        return $this->role === self::ROLE_CES_STAFF;
+    }
+
+    /**
+     * The CES office (Super Admin and CES Staff) works across every school. Everyone else is
+     * limited to their own department, so a role added later is scoped by default.
+     */
+    public function seesAllDepartments(): bool
+    {
+        return $this->isSuperAdmin() || $this->isCesStaff();
     }
 
     /**
@@ -45,7 +64,7 @@ class User extends Authenticatable
     public function canAccessDepartment(?string $department): bool
     {
         // A scoped user with no department gets nothing, not the rows that also have no department.
-        return $this->isSuperAdmin() || ($this->department !== null && $department === $this->department);
+        return $this->seesAllDepartments() || ($this->department !== null && $department === $this->department);
     }
 
     /**

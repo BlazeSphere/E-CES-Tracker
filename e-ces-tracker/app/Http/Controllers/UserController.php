@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
@@ -26,6 +27,7 @@ class UserController extends Controller
             'totalUsers' => User::count(),
             'systemAdminsCount' => User::where('role', User::ROLE_SUPER_ADMIN)->count(),
             'adminsCount' => User::where('role', User::ROLE_ADMIN)->count(),
+            'cesStaffCount' => User::where('role', User::ROLE_CES_STAFF)->count(),
         ]);
     }
 
@@ -42,7 +44,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email:rfc,dns|unique:users,email',
-            'role' => 'required|integer|in:0,1',
+            'role' => ['required', 'integer', Rule::in(User::ROLES)],
             'status' => 'required|string|in:active,inactive',
             'department' => $this->departmentRule(),
             'password' => 'required|string|min:8|confirmed',
@@ -53,7 +55,7 @@ class UserController extends Controller
             'email' => $validated['email'],
             'role' => $validated['role'],
             'status' => $validated['status'],
-            'department' => $validated['department'],
+            'department' => $this->departmentFor($validated),
             'password' => Hash::make($validated['password']),
         ]);
 
@@ -82,7 +84,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => "required|email:rfc,dns|unique:users,email,{$user->id}",
-            'role' => 'required|integer|in:0,1',
+            'role' => ['required', 'integer', Rule::in(User::ROLES)],
             'status' => 'required|string|in:active,inactive',
             'department' => $this->departmentRule(),
             'password' => 'nullable|string|min:8|confirmed',
@@ -104,7 +106,7 @@ class UserController extends Controller
             'email' => $validated['email'],
             'role' => $validated['role'],
             'status' => $validated['status'],
-            'department' => $validated['department'],
+            'department' => $this->departmentFor($validated),
         ];
 
         if (! empty($validated['password'])) {
@@ -125,7 +127,15 @@ class UserController extends Controller
     }
 
     /**
-     * Admins are scoped to their department, so they must have one. Super Admins may have none.
+     * Only Admins belong to a school. The CES office (Super Admin, CES Staff) works across all of them.
+     */
+    private function departmentFor(array $validated): ?string
+    {
+        return (int) $validated['role'] === User::ROLE_ADMIN ? $validated['department'] : null;
+    }
+
+    /**
+     * Admins are scoped to their department, so they must have one. The CES office has none.
      */
     private function departmentRule(): array
     {

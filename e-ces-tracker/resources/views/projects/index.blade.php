@@ -99,7 +99,7 @@
                     @endforeach
                 </select>
 
-                @if(auth()->user()->isSuperAdmin())
+                @if(auth()->user()->seesAllDepartments())
                 <select name="department" onchange="this.form.submit()" class="bg-gray-50 border-emerald-50 rounded-xl px-4 py-2.5 text-sm font-bold text-gray-700 focus:ring-emerald-500 focus:border-emerald-500 border-2">
                     <option value="">All Schools</option>
                     @foreach($schools as $school)
@@ -140,7 +140,7 @@
                                     @endswitch"></span>
                                 {{ $project->status }}
                             </span>
-                            @if(auth()->user()->isSuperAdmin())
+                            @if(auth()->user()->seesAllDepartments())
                             <x-school-tag :code="$project->department" class="py-1" />
                             @endif
                         </div>
@@ -242,7 +242,7 @@
                                 </div>
                                 <div class="space-y-2">
                                     <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest">Department</label>
-                                    @if(auth()->user()->isSuperAdmin())
+                                    @if(auth()->user()->seesAllDepartments())
                                         <select name="department" required class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
                                             <option value="" disabled selected>Select a school...</option>
                                             @foreach($schools as $school)
@@ -334,7 +334,7 @@
                                 </div>
                                 <div class="space-y-2">
                                     <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest">Department</label>
-                                    @if(auth()->user()->isSuperAdmin())
+                                    @if(auth()->user()->seesAllDepartments())
                                         <select name="department" required x-model="editingProject.department" class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
                                             <option value="" disabled selected>Select a school...</option>
                                             @foreach($schools as $school)

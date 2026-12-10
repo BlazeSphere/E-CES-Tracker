@@ -41,13 +41,13 @@ class DepartmentScopeTest extends TestCase
         $this->assertSame(['SIT'], Survey::visibleTo($admin)->pluck('department')->all());
     }
 
-    public function test_any_role_other_than_super_admin_is_scoped(): void
+    public function test_any_role_outside_the_ces_office_is_scoped(): void
     {
         Project::factory()->create(['department' => 'SIT']);
         Project::factory()->create(['department' => 'SE']);
 
         // A role that does not exist yet must not see every department.
-        $unknownRole = User::factory()->admin('SIT')->create(['role' => 2]);
+        $unknownRole = User::factory()->admin('SIT')->create(['role' => 99]);
 
         $this->assertSame(1, Project::visibleTo($unknownRole)->count());
         $this->assertFalse($unknownRole->canAccessDepartment('SE'));

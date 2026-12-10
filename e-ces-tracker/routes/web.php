@@ -32,6 +32,13 @@ Route::middleware(['auth', 'role:0'])->group(function () {
     Route::post('/users/store', [UserController::class, 'store'])->name('users.store');
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
 
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+
+    Route::delete('archive/projects/{id}', [ArchiveController::class, 'destroy'])->whereNumber('id')->name('archive.projects.destroy');
+});
+
+// Settings: the CES office (Super Admin and CES Staff).
+Route::middleware(['auth', 'role:0,2'])->group(function () {
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings/school', [SettingsController::class, 'storeSchool'])->name('settings.school.store');
     Route::delete('/settings/school/{school}', [SettingsController::class, 'destroySchool'])->name('settings.school.destroy');
@@ -39,16 +46,12 @@ Route::middleware(['auth', 'role:0'])->group(function () {
     Route::delete('/settings/community/{community}', [SettingsController::class, 'destroyCommunity'])->name('settings.community.destroy');
     Route::post('/settings/category', [SettingsController::class, 'storeCategory'])->name('settings.category.store');
     Route::delete('/settings/category/{category}', [SettingsController::class, 'destroyCategory'])->name('settings.category.destroy');
-
-    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
-
-    Route::delete('archive/projects/{id}', [ArchiveController::class, 'destroy'])->whereNumber('id')->name('archive.projects.destroy');
 });
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Super Admin sees every department; Admins are scoped to their own in the controller.
+    // The CES office sees every department; Admins are scoped to their own in the controller.
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export/excel', [ReportController::class, 'downloadExcel'])->name('reports.excel');
     Route::get('/reports/export/pdf', [ReportController::class, 'downloadPDF'])->name('reports.pdf');

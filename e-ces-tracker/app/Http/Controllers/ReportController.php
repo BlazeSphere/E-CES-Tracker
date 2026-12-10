@@ -20,7 +20,7 @@ class ReportController extends Controller
      */
     public function index(Request $request)
     {
-        $isSuperAdmin = auth()->user()->isSuperAdmin();
+        $seesAllDepartments = auth()->user()->seesAllDepartments();
 
         // Filter values echoed back into the filter bar
         $dateRange = $request->input('date_range');
@@ -50,8 +50,8 @@ class ReportController extends Controller
                 ->count('adopted_community_id'),
         ];
 
-        // Pie Chart: Group by category (Admin) or department (Super Admin)
-        if ($isSuperAdmin) {
+        // Pie Chart: Group by category (Admin) or department (CES office)
+        if ($seesAllDepartments) {
             $distributionQuery = Project::select('department as label', DB::raw('count(*) as count'))
                 ->whereNotNull('department');
             $chartTitle = 'Project Distribution by School';
@@ -64,7 +64,7 @@ class ReportController extends Controller
         $distributionData = $this->applyFilters($distributionQuery, $request)->groupBy('label')->get();
 
         // Schools always keep their own color; categories use the chart's default palette.
-        if ($isSuperAdmin) {
+        if ($seesAllDepartments) {
             $distributionData->each(fn ($row) => $row->color = School::colorFor($row->label));
         }
 
@@ -97,7 +97,7 @@ class ReportController extends Controller
             'department',
             'schools',
             'categories',
-            'isSuperAdmin',
+            'seesAllDepartments',
             'includeArchived',
             'chartTitle'
         ));
@@ -163,10 +163,10 @@ class ReportController extends Controller
     }
 
     /**
-     * Super Admin: the requested department (or all). Admin: always their own; ?department= is ignored.
+     * CES office: the requested department (or all). Admin: always their own; ?department= is ignored.
      */
     private function resolveDepartment(Request $request): ?string
     {
-        return auth()->user()->isSuperAdmin() ? $request->input('department') : auth()->user()->department;
+        return auth()->user()->seesAllDepartments() ? $request->input('department') : auth()->user()->department;
     }
 }

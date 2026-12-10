@@ -25,6 +25,17 @@ class DatabaseSeeder extends Seeder
         );
 
         User::updateOrCreate(
+            ['email' => 'ces.staff@dwcc.edu.ph'],
+            [
+                'name' => 'CES Staff',
+                'password' => Hash::make('ADMIN123'),
+                'role' => User::ROLE_CES_STAFF,
+                'status' => 'active',
+                'id_number' => 'CES-001',
+            ]
+        );
+
+        User::updateOrCreate(
             ['email' => 'sit.admin@dwcc.edu.ph'],
             [
                 'name' => 'Divina Rivera',

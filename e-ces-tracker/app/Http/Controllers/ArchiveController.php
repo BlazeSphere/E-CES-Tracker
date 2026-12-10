@@ -20,7 +20,7 @@ class ArchiveController extends Controller
     {
         $user = Auth::user();
         $search = $request->get('search');
-        $department = $user->isSuperAdmin() ? $request->get('department') : null;
+        $department = $user->seesAllDepartments() ? $request->get('department') : null;
         $category = $request->get('category');
 
         $projects = Project::onlyTrashed()

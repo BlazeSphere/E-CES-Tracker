@@ -4,13 +4,15 @@
 >
     <nav class="flex-grow py-8 px-4 space-y-2">
         <x-sidebar-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')" icon="home">
-            Dashboard {{ auth()->user()->isSuperAdmin() ? '(Global)' : '' }}
+            Dashboard {{ auth()->user()->seesAllDepartments() ? '(Global)' : '' }}
         </x-sidebar-link>
 
-        @if(auth()->user()->isSuperAdmin())
+        @if(auth()->user()->seesAllDepartments())
+            @if(auth()->user()->isSuperAdmin())
             <x-sidebar-link href="{{ route('users.index') }}" :active="request()->routeIs('users.index')" icon="users">
                 User Management
             </x-sidebar-link>
+            @endif
             <x-sidebar-link href="{{ route('projects.index') }}" :active="request()->routeIs('projects.*')" icon="briefcase">
                 Institutional Projects
             </x-sidebar-link>
@@ -20,9 +22,11 @@
             <x-sidebar-link href="{{ route('archive.index') }}" :active="request()->routeIs('archive.*')" icon="archive">
                 Archive
             </x-sidebar-link>
+            @if(auth()->user()->isSuperAdmin())
             <x-sidebar-link href="{{ route('audit-logs.index') }}" :active="request()->routeIs('audit-logs.index')" icon="clock">
                 Audit Trails
             </x-sidebar-link>
+            @endif
             <x-sidebar-link href="{{ route('reports.index') }}" :active="request()->routeIs('reports.index')" icon="chart-bar">
                 System Reports
             </x-sidebar-link>
@@ -31,7 +35,7 @@
             </x-sidebar-link>
         @endif
 
-        @if(! auth()->user()->isSuperAdmin())
+        @if(! auth()->user()->seesAllDepartments())
             <x-sidebar-link href="{{ route('surveys.create') }}" :active="request()->routeIs('surveys.create')" icon="document-add">
                 Survey Builder
             </x-sidebar-link>

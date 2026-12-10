@@ -9,13 +9,13 @@ use Symfony\Component\HttpFoundation\Response;
 class RoleMiddleware
 {
     /**
-     * Handle an incoming request.
+     * Allows only the listed roles, e.g. `role:0` or `role:0,2`.
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next, int $role): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        if (! $request->user() || (int) $request->user()->role !== (int) $role) {
+        if (! $request->user() || ! in_array($request->user()->role, array_map('intval', $roles), true)) {
             abort(403, 'Unauthorized action.');
         }
 

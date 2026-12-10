@@ -29,7 +29,7 @@
             <input type="search" name="search" value="{{ $search }}" placeholder="Search archived projects..."
                    class="flex-grow max-w-md bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:ring-emerald-500 focus:border-emerald-500">
 
-            @if(auth()->user()->isSuperAdmin())
+            @if(auth()->user()->seesAllDepartments())
                 <select name="department" onchange="this.form.submit()" class="bg-gray-50 border-emerald-50 rounded-xl px-4 py-2.5 text-sm font-bold text-gray-700 focus:ring-emerald-500 focus:border-emerald-500 border-2">
                     <option value="">All Schools</option>
                     @foreach($schools as $school)

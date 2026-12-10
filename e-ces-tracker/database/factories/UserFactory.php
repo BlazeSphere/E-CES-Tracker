@@ -44,6 +44,14 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function cesStaff(): static
+    {
+        return $this->state(fn () => [
+            'role' => User::ROLE_CES_STAFF,
+            'department' => null,
+        ]);
+    }
+
     public function admin(string $department): static
     {
         return $this->state(fn () => [

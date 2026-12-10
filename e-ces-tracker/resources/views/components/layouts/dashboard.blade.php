@@ -38,7 +38,7 @@
                     <div class="flex items-center gap-3">
                         <div class="text-right hidden sm:block">
                             <p class="text-white font-semibold text-sm leading-none">{{ Auth::user()->name ?? 'User' }}</p>
-                            <p class="text-white/70 text-[10px] uppercase tracking-wider mt-1">{{ Auth::user()->isSuperAdmin() ? 'Super Admin' : 'Administrator' }}</p>
+                            <p class="text-white/70 text-[10px] uppercase tracking-wider mt-1">{{ Auth::user()->isSuperAdmin() ? 'Super Admin' : (Auth::user()->isCesStaff() ? 'CES Staff' : 'Administrator') }}</p>
                         </div>
                         @php
                             $user = Auth::user();

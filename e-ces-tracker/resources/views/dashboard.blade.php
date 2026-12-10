@@ -37,18 +37,22 @@
                         <h3 class="font-bold text-sm">Quick Access Tools</h3>
                     </div>
                     <div class="p-6 space-y-4">
+                        @if(auth()->user()->isSuperAdmin())
                         <a href="{{ route('users.index', ['create' => 1]) }}" class="w-full bg-[#f7f9ec] p-3 rounded-lg shadow-sm flex items-center gap-3 hover:bg-[#eef2d8] transition-colors border border-transparent hover:border-[#15803d]">
                             <img src="{{ asset('images/icons/plus-circle.png') }}" class="w-6 h-6" alt="" onerror="this.onerror=null; this.src='/images/icons/plus-circle.png';">
                             <span class="font-semibold text-sm">Add System User</span>
                         </a>
+                        @endif
                         <a href="{{ route('surveys.create') }}" class="w-full bg-[#f7f9ec] p-3 rounded-lg shadow-sm flex items-center gap-3 hover:bg-[#eef2d8] transition-colors border border-transparent hover:border-[#15803d]">
                             <img src="{{ asset('images/icons/plus-circle.png') }}" class="w-6 h-6" alt="" onerror="this.onerror=null; this.src='/images/icons/plus-circle.png';">
                             <span class="font-semibold text-sm">Create New Survey</span>
                         </a>
+                        @if(auth()->user()->isSuperAdmin())
                         <a href="{{ route('audit-logs.index') }}" class="w-full bg-[#f7f9ec] p-3 rounded-lg shadow-sm flex items-center gap-3 hover:bg-[#eef2d8] transition-colors border border-transparent hover:border-[#15803d]">
                             <img src="{{ asset('images/icons/audit.png') }}" class="w-5 h-5 ml-0.5" alt="" onerror="this.onerror=null; this.src='/images/icons/plus-circle.png';">
                             <span class="font-semibold text-sm">Audit Logs</span>
                         </a>
+                        @endif
                         <a href="{{ route('reports.index') }}" class="w-full bg-[#f7f9ec] p-3 rounded-lg shadow-sm flex items-center gap-3 hover:bg-[#eef2d8] transition-colors border border-transparent hover:border-[#15803d]">
                             <img src="{{ asset('images/icons/reports.png') }}" class="w-6 h-6" alt="" onerror="this.onerror=null; this.src='/images/icons/plus-circle.png';">
                             <span class="font-semibold text-sm">Generate Summary Report</span>
@@ -56,6 +60,7 @@
                     </div>
                 </div>
 
+                @if(auth()->user()->isSuperAdmin())
                 <!-- Audit Log -->
                 <div class="bg-white border border-[#15803d] rounded-lg shadow-sm overflow-hidden">
                     <div class="bg-[#15803d] p-4 text-white shadow-md flex justify-between items-center">
@@ -84,6 +89,7 @@
                         @endforelse
                     </div>
                 </div>
+                @endif
             </div>
         </div>
 

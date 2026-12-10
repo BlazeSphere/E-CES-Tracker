@@ -46,8 +46,8 @@ class ProjectController extends Controller
         ];
 
         $projects = $query->with(['user', 'adoptedCommunity'])->latest()->paginate(9)->appends($request->all());
-        // Lead organizer options: the Super Admin (no department) can pick anyone.
-        $users = $user->isSuperAdmin()
+        // Lead organizer options: the CES office (no department) can pick anyone.
+        $users = $user->seesAllDepartments()
             ? User::orderBy('name')->get()
             : User::where('department', $user->department)->orderBy('name')->get();
         $schools = School::all();
@@ -184,34 +184,34 @@ class ProjectController extends Controller
     }
 
     /**
-     * The Super Admin must pick a school. For Admins the field is ignored.
+     * The CES office must pick a school. For Admins the field is ignored.
      */
     protected function departmentRules(): array
     {
-        return Auth::user()->isSuperAdmin()
+        return Auth::user()->seesAllDepartments()
             ? ['department' => 'required|string|exists:schools,code']
             : [];
     }
 
     /**
      * Person in charge. An Admin may only pick someone from their own department,
-     * the same people the dropdown offers them. The Super Admin may pick anyone.
+     * the same people the dropdown offers them. The CES office may pick anyone.
      */
     protected function personInChargeRule(): array
     {
         $user = Auth::user();
 
-        return ['required', $user->isSuperAdmin()
+        return ['required', $user->seesAllDepartments()
             ? Rule::exists('users', 'id')
             : Rule::exists('users', 'id')->where('department', $user->department)];
     }
 
     /**
-     * Super Admin: the chosen school. Admin: always their own department.
+     * CES office: the chosen school. Admin: always their own department.
      */
     protected function resolveDepartment(array $validated): ?string
     {
-        return Auth::user()->isSuperAdmin()
+        return Auth::user()->seesAllDepartments()
             ? $validated['department']
             : Auth::user()->department;
     }

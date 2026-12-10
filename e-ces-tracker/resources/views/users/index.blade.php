@@ -128,13 +128,14 @@
                                 <label class="text-xs font-bold text-gray-400 uppercase tracking-widest font-inter">Role</label>
                                 <select name="role" x-model="newRole" required class="block w-full bg-gray-50 border-gray-200 text-gray-900 text-sm rounded-xl px-4 py-3 focus:ring-[#1b8c00] focus:border-[#1b8c00] transition-all">
                                     <option value="1" {{ old('role') == '1' ? 'selected' : '' }}>Admin</option>
+                                    <option value="2" {{ old('role') == '2' ? 'selected' : '' }}>CES Staff</option>
                                     <option value="0" {{ old('role') == '0' ? 'selected' : '' }}>Super Admin</option>
                                 </select>
                                 <x-input-error :messages="$errors->get('role')" />
                             </div>
                             <div class="space-y-2">
                                 <label class="text-xs font-bold text-gray-400 uppercase tracking-widest font-inter">Department</label>
-                                <select name="department" :required="newRole == '1'" class="block w-full bg-gray-50 border-gray-200 text-gray-900 text-sm rounded-xl px-4 py-3 focus:ring-[#1b8c00] focus:border-[#1b8c00] transition-all">
+                                <select name="department" :required="newRole == '1'" :disabled="newRole != '1'" class="block w-full bg-gray-50 border-gray-200 text-gray-900 text-sm rounded-xl px-4 py-3 focus:ring-[#1b8c00] focus:border-[#1b8c00] transition-all">
                                     <option value="">No Department</option>
                                     @foreach($schools as $school)
                                         <option value="{{ $school->code }}" {{ old('department') == $school->code ? 'selected' : '' }}>
@@ -279,13 +280,14 @@
                                 <label class="text-xs font-bold text-gray-400 uppercase tracking-widest font-inter">Role</label>
                                 <select name="role" x-model="editUser.role" required class="block w-full bg-gray-50 border-gray-200 text-gray-900 text-sm rounded-xl px-4 py-3 focus:ring-[#1b8c00] focus:border-[#1b8c00] transition-all">
                                     <option value="1">Admin</option>
+                                    <option value="2">CES Staff</option>
                                     <option value="0">Super Admin</option>
                                 </select>
                                 <x-input-error :messages="$errors->get('role')" />
                             </div>
                             <div class="space-y-2">
                                 <label class="text-xs font-bold text-gray-400 uppercase tracking-widest font-inter">Department</label>
-                                <select name="department" x-model="editUser.department" :required="editUser.role == '1'" class="block w-full bg-gray-50 border-gray-200 text-gray-900 text-sm rounded-xl px-4 py-3 focus:ring-[#1b8c00] focus:border-[#1b8c00] transition-all">
+                                <select name="department" x-model="editUser.department" :required="editUser.role == '1'" :disabled="editUser.role != '1'" class="block w-full bg-gray-50 border-gray-200 text-gray-900 text-sm rounded-xl px-4 py-3 focus:ring-[#1b8c00] focus:border-[#1b8c00] transition-all">
                                     <option value="">No Department</option>
                                     @foreach($schools as $school)
                                         <option value="{{ $school->code }}">
@@ -374,9 +376,10 @@
         </div>
 
         <!-- Stats Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             <x-stat-card label="Total Users" :value="$totalUsers" icon="users" />
             <x-stat-card label="Super Admins" :value="$systemAdminsCount" icon="users" />
+            <x-stat-card label="CES Staff" :value="$cesStaffCount" icon="users" />
             <x-stat-card label="Admins" :value="$adminsCount" icon="users" />
         </div>
 

@@ -13,7 +13,7 @@
                         </span>
                         <span class="text-[#1b8c00] font-semibold">Reports</span>
                     </nav>
-                    <h1 class="text-4xl md:text-5xl font-bold text-black font-inter">{{ $isSuperAdmin ? 'System Reports' : $department.' Reports' }}</h1>
+                    <h1 class="text-4xl md:text-5xl font-bold text-black font-inter">{{ $seesAllDepartments ? 'System Reports' : $department.' Reports' }}</h1>
                 </div>
 
                 {{-- Exports carry the current filters, so the file matches what's on screen. --}}
@@ -53,7 +53,7 @@
                         @endforeach
                     </select>
                 </div>
-                @if($isSuperAdmin)
+                @if($seesAllDepartments)
                 <div class="space-y-1">
                     <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider font-inter">Department</label>
                     <select name="department" class="block w-48 bg-gray-50 border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-[#1b8c00] focus:border-[#1b8c00]">

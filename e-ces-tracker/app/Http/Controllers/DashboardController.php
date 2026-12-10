@@ -22,13 +22,14 @@ class DashboardController extends Controller
             'volunteersCount' => (clone $projectQuery)->sum('volunteers_count'),
         ];
 
-        if ($user->isSuperAdmin()) {
+        if ($user->seesAllDepartments()) {
             return view('dashboard', $data + [
                 'communitiesCount' => AdoptedCommunity::count(),
                 'surveysCount' => (clone $surveyQuery)->count(),
                 'growthChart' => $this->growthChart($projectQuery, $surveyQuery),
                 'projects' => (clone $projectQuery)->with(['user', 'adoptedCommunity'])->latest()->take(5)->get(),
-                'auditLogs' => AuditLog::with('user')->latest()->take(5)->get(),
+                // The audit log is for the head of CES only.
+                'auditLogs' => $user->isSuperAdmin() ? AuditLog::with('user')->latest()->take(5)->get() : null,
             ]);
         }
 

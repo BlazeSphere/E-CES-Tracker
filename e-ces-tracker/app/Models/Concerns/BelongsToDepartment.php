@@ -12,12 +12,12 @@ use Illuminate\Database\Eloquent\Builder;
 trait BelongsToDepartment
 {
     /**
-     * Rows the user may see: everything for a Super Admin, their own department for anyone else.
+     * Rows the user may see: everything for the CES office, their own department for anyone else.
      * A scoped user with no department sees nothing (a plain where() would turn null into whereNull).
      */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->seesAllDepartments()) {
             return $query;
         }
 
