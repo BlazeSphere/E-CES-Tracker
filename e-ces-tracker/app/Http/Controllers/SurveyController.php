@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Models\SchoolTerm;
 use App\Models\Survey;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +17,9 @@ class SurveyController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $query = Survey::visibleTo($user)->with(['creator', 'project']);
+        $termId = $request->get('term');
+        // A survey's term is its project's term.
+        $query = Survey::visibleTo($user)->inTerm($termId)->with(['creator', 'project.schoolTerm']);
 
         if ($request->has('project_id') && $request->project_id != '') {
             $query->where('project_id', $request->project_id);
@@ -24,11 +27,12 @@ class SurveyController extends Controller
 
         $surveys = $query->withCount('questions')->latest()->paginate(10)->appends($request->all());
 
-        // Fetch projects for the filter dropdown
-        $projects = Project::visibleTo($user)->get();
+        // Projects for the filter dropdown, narrowed to the chosen term.
+        $projects = Project::visibleTo($user)->inTerm($termId)->get();
         $selectedProject = $request->project_id;
+        $terms = SchoolTerm::ordered();
 
-        return view('surveys.index', compact('surveys', 'projects', 'selectedProject'));
+        return view('surveys.index', compact('surveys', 'projects', 'selectedProject', 'terms', 'termId'));
     }
 
     /**
@@ -36,7 +40,7 @@ class SurveyController extends Controller
      */
     public function create()
     {
-        $projects = Project::visibleTo(Auth::user())->latest()->get();
+        $projects = Project::visibleTo(Auth::user())->with('schoolTerm')->latest()->get();
 
         return view('surveys.create', compact('projects'));
     }

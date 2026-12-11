@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\School;
+use App\Models\SchoolTerm;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -20,7 +21,10 @@ class ProjectDepartmentTest extends TestCase
         School::factory()->create(['code' => 'SIT']);
         School::factory()->create(['code' => 'SE']);
         Category::factory()->create(['name' => 'Outreach']);
+        $this->term = SchoolTerm::factory()->current()->create();
     }
+
+    private SchoolTerm $term;
 
     private function payload(User $lead, array $overrides = []): array
     {
@@ -30,6 +34,7 @@ class ProjectDepartmentTest extends TestCase
             'category' => 'Outreach',
             'status' => Project::STATUS_PLANNED,
             'user_id' => $lead->id,
+            'school_term_id' => $this->term->id,
         ], $overrides);
     }
 

@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\School;
+use App\Models\SchoolTerm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -22,13 +23,15 @@ class ArchiveController extends Controller
         $search = $request->get('search');
         $department = $user->seesAllDepartments() ? $request->get('department') : null;
         $category = $request->get('category');
+        $termId = $request->get('term');
 
         $projects = Project::onlyTrashed()
             ->visibleTo($user)
             ->search($search)
+            ->inTerm($termId)
             ->when($department, fn ($q) => $q->where('department', $department))
             ->when($category, fn ($q) => $q->where('category', $category))
-            ->with('user:id,name')
+            ->with(['user:id,name', 'schoolTerm:id,code'])
             ->withCount('surveys')
             ->withSum('surveys', 'respondents_count')
             ->orderByDesc('deleted_at')
@@ -42,6 +45,8 @@ class ArchiveController extends Controller
             'category' => $category,
             'schools' => School::orderBy('code')->get(),
             'categories' => Category::orderBy('name')->get(),
+            'terms' => SchoolTerm::ordered(),
+            'termId' => $termId,
         ]);
     }
 

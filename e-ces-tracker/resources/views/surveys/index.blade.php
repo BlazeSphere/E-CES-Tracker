@@ -21,6 +21,12 @@
                 </div>
                 
                 <form action="{{ route('surveys.index') }}" method="GET" class="flex items-center gap-2">
+                    <select name="term" onchange="this.form.submit()" aria-label="School term" class="bg-white border-gray-200 rounded-lg px-4 py-2 text-sm font-bold text-gray-700 focus:ring-emerald-500 focus:border-emerald-500 shadow-sm">
+                        <option value="">All Terms</option>
+                        @foreach($terms as $term)
+                            <option value="{{ $term->id }}" @selected((string) $termId === (string) $term->id)>{{ $term->code }}</option>
+                        @endforeach
+                    </select>
                     <select name="project_id" class="bg-white border-gray-200 rounded-lg px-4 py-2 text-sm font-bold text-gray-700 focus:ring-emerald-500 focus:border-emerald-500 shadow-sm">
                         <option value="">All Projects</option>
                         @foreach($projects as $project)
@@ -55,6 +61,9 @@
                             <td class="px-6 py-5">
                                 <span class="text-xs font-bold text-gray-700">{{ $survey->project->project_name ?? 'Unassigned' }}</span>
                                 @if($survey->projectIsArchived()) <x-archived-badge /> @endif
+                                @if($survey->project?->schoolTerm)
+                                    <p class="text-[10px] text-gray-400 font-semibold mt-0.5">{{ $survey->project->schoolTerm->code }}</p>
+                                @endif
                             </td>
                             <td class="px-6 py-5">
                                 <div class="flex flex-col items-start gap-1">

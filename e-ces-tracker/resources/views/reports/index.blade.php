@@ -36,6 +36,15 @@
             <!-- Filter Bar -->
             <form action="{{ route('reports.index') }}" method="GET" class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-wrap gap-4 items-end">
                 <div class="space-y-1">
+                    <label for="report-term" class="text-[10px] font-bold text-gray-400 uppercase tracking-wider font-inter">School Term</label>
+                    <select id="report-term" name="term" class="block w-48 bg-gray-50 border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-[#1b8c00] focus:border-[#1b8c00]">
+                        <option value="">All Terms</option>
+                        @foreach($terms as $term)
+                            <option value="{{ $term->id }}" @selected((string) $termId === (string) $term->id)>{{ $term->label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="space-y-1">
                     <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider font-inter">Date Range</label>
                     <select name="date_range" class="block w-48 bg-gray-50 border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-[#1b8c00] focus:border-[#1b8c00]">
                         <option value="">Select Range</option>
@@ -66,10 +75,15 @@
                     </select>
                 </div>
                 @endif
-                <label class="flex items-center gap-2 py-2 text-sm font-semibold text-gray-600 cursor-pointer">
-                    <input type="checkbox" name="include_archived" value="1" @checked($includeArchived) class="rounded border-gray-300 text-[#1b8c00] focus:ring-[#1b8c00]">
-                    Include archived
-                </label>
+                @if($termId)
+                    {{-- A term's report always counts its archived projects (they are archived when the term ends). --}}
+                    <p class="py-2 text-sm font-semibold text-gray-500" title="A term's Completed projects are archived when the next term starts">Includes this term's archived projects</p>
+                @else
+                    <label class="flex items-center gap-2 py-2 text-sm font-semibold text-gray-600 cursor-pointer">
+                        <input type="checkbox" name="include_archived" value="1" @checked($includeArchived) class="rounded border-gray-300 text-[#1b8c00] focus:ring-[#1b8c00]">
+                        Include archived
+                    </label>
+                @endif
                 <button type="submit" class="bg-gray-100 hover:bg-gray-200 text-gray-600 px-6 py-2 rounded-lg text-sm font-bold transition-colors">
                     Apply Filters
                 </button>

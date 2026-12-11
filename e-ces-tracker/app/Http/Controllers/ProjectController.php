@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\School;
+use App\Models\SchoolTerm;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -27,9 +28,11 @@ class ProjectController extends Controller
         $search = $request->get('search');
         $status = $request->get('status');
         $department = $request->get('department');
+        $termId = $request->get('term');
 
         // Apply Filters
         $query->search($search)
+            ->inTerm($termId)
             ->when($status, function ($q) use ($status) {
                 $q->where('status', $status);
             })
@@ -45,7 +48,7 @@ class ProjectController extends Controller
             'pending' => (clone $query)->where('status', Project::STATUS_PLANNED)->count(),
         ];
 
-        $projects = $query->with(['user', 'adoptedCommunity'])->latest()->paginate(9)->appends($request->all());
+        $projects = $query->with(['user', 'adoptedCommunity', 'schoolTerm'])->latest()->paginate(9)->appends($request->all());
         // Lead organizer options: the CES office (no department) can pick anyone.
         $users = $user->seesAllDepartments()
             ? User::orderBy('name')->get()
@@ -53,18 +56,19 @@ class ProjectController extends Controller
         $schools = School::all();
         $communities = AdoptedCommunity::all();
         $categories = Category::orderBy('name')->get();
+        $terms = SchoolTerm::ordered();
 
         // Deep links from the dashboards: ?view={id} opens the details pop-up, ?edit={id}
         // the edit pop-up, ?create=1 the new-project pop-up. Works even when the project
         // isn't on the current page; ids outside the user's department are ignored.
         $openProject = fn (string $key) => $request->filled($key)
-            ? Project::visibleTo($user)->with(['user', 'adoptedCommunity'])->find($request->integer($key))
+            ? Project::visibleTo($user)->with(['user', 'adoptedCommunity', 'schoolTerm'])->find($request->integer($key))
             : null;
         $viewProject = $openProject('view');
         $editProject = $openProject('edit');
         $openCreate = $request->boolean('create');
 
-        return view('projects.index', compact('projects', 'stats', 'users', 'schools', 'communities', 'categories', 'search', 'status', 'department', 'viewProject', 'editProject', 'openCreate'));
+        return view('projects.index', compact('projects', 'stats', 'users', 'schools', 'communities', 'categories', 'terms', 'termId', 'search', 'status', 'department', 'viewProject', 'editProject', 'openCreate'));
     }
 
     /**
@@ -113,8 +117,9 @@ class ProjectController extends Controller
             'budget' => 'nullable|numeric|min:0',
             'user_id' => $this->personInChargeRule(),
             'adopted_community_id' => 'nullable|exists:adopted_communities,id',
+            'school_term_id' => 'required|exists:school_terms,id',
             ...$this->departmentRules(),
-        ], ['user_id.exists' => 'Pick a person in charge from your department.']);
+        ], ['user_id.exists' => 'Pick a person in charge from your department.', 'school_term_id.required' => 'Pick a school term. Terms are added in Settings.']);
 
         $validated['department'] = $this->resolveDepartment($validated);
         $validated['budget'] ??= 0; // Optional in the form, but the column is NOT NULL.
@@ -141,8 +146,9 @@ class ProjectController extends Controller
             'budget' => 'nullable|numeric|min:0',
             'user_id' => $this->personInChargeRule(),
             'adopted_community_id' => 'nullable|exists:adopted_communities,id',
+            'school_term_id' => 'required|exists:school_terms,id',
             ...$this->departmentRules(),
-        ], ['user_id.exists' => 'Pick a person in charge from your department.']);
+        ], ['user_id.exists' => 'Pick a person in charge from your department.', 'school_term_id.required' => 'Pick a school term. Terms are added in Settings.']);
 
         $validated['department'] = $this->resolveDepartment($validated);
         $validated['budget'] ??= 0; // Optional in the form, but the column is NOT NULL.

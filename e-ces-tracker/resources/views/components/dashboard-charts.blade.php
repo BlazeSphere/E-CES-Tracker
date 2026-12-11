@@ -46,7 +46,7 @@
         <div class="bg-[#15803d] p-4 text-white shadow-md flex justify-between items-start gap-4">
             <div>
                 <h3 class="font-bold text-sm">Survey Responses</h3>
-                <p class="text-[10px] opacity-80">{{ number_format($charts['responses']['total']) }} responses received in {{ now()->year }}</p>
+                <p class="text-[10px] opacity-80">{{ number_format($charts['responses']['total']) }} responses received in {{ $charts['period'] }}</p>
             </div>
             <div class="text-right">
                 <p class="text-lg font-bold leading-none">{{ $charts['responses']['satisfaction'] !== null ? number_format($charts['responses']['satisfaction'], 1).' / 5' : '—' }}</p>
@@ -60,7 +60,7 @@
     <section class="bg-white border border-[#15803d] rounded-lg shadow-sm overflow-hidden flex flex-col">
         <div class="bg-[#15803d] p-4 text-white shadow-md">
             <h3 class="font-bold text-sm">Community Reach</h3>
-            <p class="text-[10px] opacity-80">Beneficiaries and volunteers of projects starting each month of {{ now()->year }}</p>
+            <p class="text-[10px] opacity-80">Beneficiaries and volunteers of projects starting each month of {{ $charts['period'] }}</p>
         </div>
         <div class="p-6"><div class="w-full h-[260px]"><canvas id="reachChart" aria-label="Beneficiaries and volunteers per month"></canvas></div></div>
     </section>

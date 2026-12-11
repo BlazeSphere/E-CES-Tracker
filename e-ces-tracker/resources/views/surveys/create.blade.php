@@ -81,10 +81,11 @@
                             <option value="">Select a Project...</option>
                             @foreach($projects as $project)
                                 <option value="{{ $project->id }}" {{ old('project_id') == $project->id ? 'selected' : '' }}>
-                                    CES-Project #{{ str_pad($project->id, 3, '0', STR_PAD_LEFT) }} - {{ $project->project_name }}
+                                    CES-Project #{{ str_pad($project->id, 3, '0', STR_PAD_LEFT) }} - {{ $project->project_name }}{{ $project->schoolTerm ? ' ('.$project->schoolTerm->code.')' : '' }}
                                 </option>
                             @endforeach
                         </select>
+                        <p class="text-[10px] text-gray-400 font-semibold">The survey takes its project's school and school term.</p>
                         @error('project_id') <p class="text-red-500 text-[10px] mt-1 font-bold">{{ $message }}</p> @enderror
                     </div>
 

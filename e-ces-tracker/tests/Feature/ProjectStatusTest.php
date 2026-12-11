@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Project;
+use App\Models\SchoolTerm;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -85,6 +86,7 @@ class ProjectStatusTest extends TestCase
                 'category' => 'Environmental',
                 'status' => Project::STATUS_IN_PROGRESS,
                 'user_id' => $admin->id,
+                'school_term_id' => SchoolTerm::factory()->create()->id,
             ])
             ->assertSessionHasNoErrors();
 

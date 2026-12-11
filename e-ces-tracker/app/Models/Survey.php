@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToDepartment;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
@@ -38,6 +39,15 @@ class Survey extends Model
     public function project()
     {
         return $this->belongsTo(Project::class)->withTrashed();
+    }
+
+    /**
+     * Surveys of one term. A survey has no term of its own: it inherits its project's
+     * (archived projects included). A null/empty term means all terms.
+     */
+    public function scopeInTerm(Builder $query, $termId): Builder
+    {
+        return $query->when($termId, fn ($q) => $q->whereHas('project', fn ($p) => $p->withTrashed()->where('school_term_id', $termId)));
     }
 
     public function projectIsArchived(): bool

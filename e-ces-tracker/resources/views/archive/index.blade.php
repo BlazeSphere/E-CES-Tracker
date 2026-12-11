@@ -29,6 +29,13 @@
             <input type="search" name="search" value="{{ $search }}" placeholder="Search archived projects..."
                    class="flex-grow max-w-md bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:ring-emerald-500 focus:border-emerald-500">
 
+            <select name="term" onchange="this.form.submit()" aria-label="School term" class="bg-gray-50 border-emerald-50 rounded-xl px-4 py-2.5 text-sm font-bold text-gray-700 focus:ring-emerald-500 focus:border-emerald-500 border-2">
+                <option value="">All Terms</option>
+                @foreach($terms as $term)
+                    <option value="{{ $term->id }}" @selected((string) $termId === (string) $term->id)>{{ $term->code }}</option>
+                @endforeach
+            </select>
+
             @if(auth()->user()->seesAllDepartments())
                 <select name="department" onchange="this.form.submit()" class="bg-gray-50 border-emerald-50 rounded-xl px-4 py-2.5 text-sm font-bold text-gray-700 focus:ring-emerald-500 focus:border-emerald-500 border-2">
                     <option value="">All Schools</option>
@@ -68,7 +75,7 @@
                             <tr class="hover:bg-emerald-50/30 transition-colors">
                                 <td class="px-6 py-5">
                                     <p class="text-sm font-bold text-gray-900">{{ $project->project_name }}</p>
-                                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-0.5">CES-Project #{{ str_pad($project->id, 3, '0', STR_PAD_LEFT) }}</p>
+                                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-0.5">CES-Project #{{ str_pad($project->id, 3, '0', STR_PAD_LEFT) }}{{ $project->schoolTerm ? ' · '.$project->schoolTerm->code : '' }}</p>
                                 </td>
                                 <td class="px-6 py-5"><x-school-tag :code="$project->department" /></td>
                                 <td class="px-6 py-5 text-sm text-gray-700">{{ $project->category ?? '—' }}</td>

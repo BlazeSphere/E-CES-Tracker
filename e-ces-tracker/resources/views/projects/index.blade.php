@@ -13,7 +13,8 @@
             department: '',
             budget: 0,
             start_date: '',
-            end_date: ''
+            end_date: '',
+            school_term_id: ''
         },
         viewingProject: {},
         schoolColors: @js(\App\Models\School::COLORS),
@@ -32,7 +33,8 @@
                 budget: project.budget,
                 start_date: project.start_date,
                 end_date: project.end_date,
-                adopted_community_id: project.adopted_community_id
+                adopted_community_id: project.adopted_community_id,
+                school_term_id: project.school_term_id ? String(project.school_term_id) : ''
             };
             this.isEditModalOpen = true;
         },
@@ -92,6 +94,13 @@
             </div>
             
             <div class="flex items-center gap-4">
+                <select name="term" onchange="this.form.submit()" aria-label="School term" class="bg-gray-50 border-emerald-50 rounded-xl px-4 py-2.5 text-sm font-bold text-gray-700 focus:ring-emerald-500 focus:border-emerald-500 border-2">
+                    <option value="">All Terms</option>
+                    @foreach($terms as $term)
+                        <option value="{{ $term->id }}" @selected((string) $termId === (string) $term->id)>{{ $term->code }}</option>
+                    @endforeach
+                </select>
+
                 <select name="status" onchange="this.form.submit()" class="bg-gray-50 border-emerald-50 rounded-xl px-4 py-2.5 text-sm font-bold text-gray-700 focus:ring-emerald-500 focus:border-emerald-500 border-2">
                     <option value="">All Statuses</option>
                     @foreach(\App\Models\Project::STATUSES as $statusOption)
@@ -173,7 +182,7 @@
                         </div>
                         <div>
                             <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-0.5">Project Date</p>
-                            <p class="text-xs font-bold text-gray-700">{{ $project->start_date ? \Carbon\Carbon::parse($project->start_date)->format('M d, Y') : 'TBA' }}</p>
+                            <p class="text-xs font-bold text-gray-700">{{ $project->start_date ? \Carbon\Carbon::parse($project->start_date)->format('M d, Y') : 'TBA' }}@if($project->schoolTerm) <span class="text-gray-400">· {{ $project->schoolTerm->code }}</span>@endif</p>
                         </div>
                     </div>
                 </div>
@@ -259,6 +268,17 @@
                                 <select name="category" required class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
                                     @foreach($categories as $categoryOption)
                                         <option value="{{ $categoryOption->name }}">{{ $categoryOption->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest">School Term</label>
+                                <select name="school_term_id" required class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
+                                    @if($terms->isEmpty())
+                                        <option value="" disabled selected>No terms yet. Add one in Settings.</option>
+                                    @endif
+                                    @foreach($terms as $term)
+                                        <option value="{{ $term->id }}" @selected($term->is_current)>{{ $term->label }}{{ $term->is_current ? ' · current' : '' }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -351,6 +371,15 @@
                                 <select name="category" required x-model="editingProject.category" class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
                                     @foreach($categories as $categoryOption)
                                         <option value="{{ $categoryOption->name }}">{{ $categoryOption->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest">School Term</label>
+                                <select name="school_term_id" required x-model="editingProject.school_term_id" class="w-full bg-gray-50 border-2 border-emerald-50 rounded-xl px-4 py-3 text-sm font-bold focus:ring-emerald-500 focus:border-emerald-500">
+                                    <option value="" disabled>Select a term...</option>
+                                    @foreach($terms as $term)
+                                        <option value="{{ $term->id }}">{{ $term->label }}{{ $term->is_current ? ' · current' : '' }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -468,6 +497,10 @@
                                 <div>
                                     <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">End Date</p>
                                     <p class="font-bold text-gray-900" x-text="viewingProject.end_date ? viewingProject.end_date : 'TBA'"></p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">School Term</p>
+                                    <p class="font-bold text-gray-900" x-text="viewingProject.school_term ? viewingProject.school_term.code : '—'"></p>
                                 </div>
                             </div>
                         </div>

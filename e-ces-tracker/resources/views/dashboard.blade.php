@@ -1,9 +1,12 @@
 <x-layouts.dashboard>
     <div class="max-w-7xl mx-auto p-6 space-y-10">
         <!-- Dashboard Header -->
-        <div>
-            <h1 class="text-5xl font-bold text-black font-inter tracking-tight">Dashboard</h1>
-            <p class="text-[#0c4010] font-semibold text-lg font-inter">Overview and Monitoring</p>
+        <div class="flex flex-wrap justify-between items-end gap-4">
+            <div>
+                <h1 class="text-5xl font-bold text-black font-inter tracking-tight">Dashboard</h1>
+                <p class="text-[#0c4010] font-semibold text-lg font-inter">Overview and Monitoring</p>
+            </div>
+            <x-term-picker :terms="$terms" :term="$term" />
         </div>
 
         <!-- Stats Grid -->

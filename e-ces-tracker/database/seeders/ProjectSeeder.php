@@ -6,6 +6,7 @@ use App\Models\AdoptedCommunity;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\School;
+use App\Models\SchoolTerm;
 use App\Models\Survey;
 use App\Models\User;
 use Carbon\Carbon;
@@ -33,6 +34,7 @@ class ProjectSeeder extends Seeder
         $schoolCodes = School::orderBy('id')->pluck('code')->all();
         $categories = Category::orderBy('id')->pluck('name')->all();
         $communities = AdoptedCommunity::orderBy('id')->get();
+        $terms = SchoolTerm::orderBy('starts_on')->get();
 
         if (! $superAdmin || empty($schoolCodes) || empty($categories)) {
             return;
@@ -80,12 +82,33 @@ class ProjectSeeder extends Seeder
                 },
                 'user_id' => ($leads[$department] ?? $superAdmin)->id,
                 'adopted_community_id' => $community?->id,
+                // The term the project was proposed in.
+                'school_term_id' => $terms->first(fn ($t) => $createdAt->between($t->starts_on, $t->ends_on->copy()->endOfDay()))?->id,
                 'created_at' => $createdAt,
                 'updated_at' => $createdAt,
             ]);
 
             $this->seedSurveyFor($project, $leads[$department]->id ?? $superAdmin->id);
         }
+
+        $this->archiveEndedTerms();
+    }
+
+    /**
+     * Same rule as "Set as current" in Settings: the current term's start archived the
+     * Completed projects of every earlier term.
+     */
+    private function archiveEndedTerms(): void
+    {
+        $current = SchoolTerm::current();
+
+        if (! $current) {
+            return;
+        }
+
+        Project::where('status', Project::STATUS_COMPLETED)
+            ->whereIn('school_term_id', SchoolTerm::where('starts_on', '<', $current->starts_on)->select('id'))
+            ->update(['deleted_at' => $current->starts_on]);
     }
 
     /** Roughly 40% completed, 35% in progress, 25% planned. */

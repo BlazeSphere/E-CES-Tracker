@@ -6,6 +6,7 @@ use App\Exports\ProjectReportExport;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\School;
+use App\Models\SchoolTerm;
 use App\Models\Survey;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,6 +28,8 @@ class ReportController extends Controller
         $category = $request->input('category');
         $department = $this->resolveDepartment($request);
         $includeArchived = $request->boolean('include_archived');
+        $termId = $request->input('term');
+        $terms = SchoolTerm::ordered();
 
         $schools = School::all();
         $categories = Category::orderBy('name')->get();
@@ -99,6 +102,8 @@ class ReportController extends Controller
             'categories',
             'seesAllDepartments',
             'includeArchived',
+            'terms',
+            'termId',
             'chartTitle'
         ));
     }
@@ -128,7 +133,7 @@ class ReportController extends Controller
     private function exportProjects(Request $request)
     {
         return $this->applyFilters(Project::query(), $request)
-            ->with('adoptedCommunity')
+            ->with(['adoptedCommunity', 'schoolTerm'])
             ->latest()
             ->get();
     }
@@ -143,10 +148,16 @@ class ReportController extends Controller
         $dateRange = $request->input('date_range');
         $department = $this->resolveDepartment($request);
 
-        // Archived projects are left out unless the "Include archived" box is ticked.
-        if ($request->boolean('include_archived')) {
+        $termId = $request->input('term');
+
+        // Archived projects are left out unless the "Include archived" box is ticked. A past term's
+        // Completed projects are archived when the next term starts, so picking a term always
+        // includes its archived projects; otherwise its report would come out empty.
+        if ($termId || $request->boolean('include_archived')) {
             $query->withTrashed();
         }
+
+        $query->inTerm($termId);
 
         $query->when($category && $category !== 'All Projects', fn ($q) => $q->where('category', $category));
 

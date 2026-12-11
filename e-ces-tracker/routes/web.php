@@ -46,6 +46,9 @@ Route::middleware(['auth', 'role:0,2'])->group(function () {
     Route::delete('/settings/community/{community}', [SettingsController::class, 'destroyCommunity'])->name('settings.community.destroy');
     Route::post('/settings/category', [SettingsController::class, 'storeCategory'])->name('settings.category.store');
     Route::delete('/settings/category/{category}', [SettingsController::class, 'destroyCategory'])->name('settings.category.destroy');
+    Route::post('/settings/term', [SettingsController::class, 'storeTerm'])->name('settings.term.store');
+    Route::post('/settings/term/{term}/current', [SettingsController::class, 'setCurrentTerm'])->name('settings.term.current');
+    Route::delete('/settings/term/{term}', [SettingsController::class, 'destroyTerm'])->name('settings.term.destroy');
 });
 
 Route::middleware(['auth'])->group(function () {

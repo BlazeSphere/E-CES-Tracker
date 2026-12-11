@@ -6,7 +6,8 @@
                 <h1 class="text-5xl font-bold text-black font-inter tracking-tight">Dashboard</h1>
                 <p class="text-emerald-900 font-semibold text-lg font-inter">Overview and Monitoring</p>
             </div>
-            <div class="flex gap-4 mb-2">
+            <div class="flex flex-wrap items-center gap-4 mb-2">
+                <x-term-picker :terms="$terms" :term="$term" />
                 <a href="{{ route('projects.index') }}" class="bg-white border border-gray-200 px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 shadow-sm hover:bg-gray-50 transition-colors">
                     <img onerror="this.onerror=null; this.src='{{ asset('images/icons/plus-circle.png') }}';" src="{{ asset('images/icons/audit.png') }}" class="w-4 h-4 opacity-70" alt="">
                     Filter Projects

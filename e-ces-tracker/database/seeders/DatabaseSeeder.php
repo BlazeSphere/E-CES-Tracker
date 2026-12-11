@@ -51,6 +51,7 @@ class DatabaseSeeder extends Seeder
             SchoolSeeder::class,
             SchoolAdminSeeder::class,
             CategorySeeder::class,
+            SchoolTermSeeder::class,
             AdoptedCommunitySeeder::class,
             ProjectSeeder::class,
         ]);

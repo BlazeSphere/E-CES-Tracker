@@ -33,6 +33,7 @@ class Project extends Model
         'description',
         'category',
         'department',
+        'school_term_id',
         'status',
         'start_date',
         'end_date',
@@ -74,6 +75,17 @@ class Project extends Model
     public function surveys()
     {
         return $this->hasMany(Survey::class);
+    }
+
+    public function schoolTerm(): BelongsTo
+    {
+        return $this->belongsTo(SchoolTerm::class);
+    }
+
+    /** Projects of one term; a null/empty term means all terms. */
+    public function scopeInTerm(Builder $query, $termId): Builder
+    {
+        return $query->when($termId, fn ($q) => $q->where('school_term_id', $termId));
     }
 
     public function user(): BelongsTo
